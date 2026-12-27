@@ -438,7 +438,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Chia cặp ngẫu nhiên (ưu tiên AD &amp; BC)</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tự động ghép <strong>A + D</strong> trước, tiếp theo <strong>B + C</strong>. Những người còn dư sẽ được ghép ngẫu nhiên với nhau.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quy đổi điểm (<strong>A=4, B=3, C=2, D=1</strong>), ghép hai đầu <strong>mạnh + yếu</strong> và tối ưu hoán đổi để ưu tiên <strong>A–D / B–C</strong> với độ chênh thấp nhất giữa các cặp.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="ppCopyPairsBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
@@ -1795,8 +1795,101 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       showToast('Đã xoá danh sách các rank');
     });
 
-    // ----- Feature 1: Random Pairing (Prioritize A+D and B+C) -----
+    // ----- Feature 1: Balanced Random Pairing (Extreme Pairing + Swap Optimization) -----
+    const RANK_SCORE = { A: 4, B: 3, C: 2, D: 1 };
     let lastPairsData = null;
+
+    function pairSum(pair) {
+      return RANK_SCORE[pair.p1.rank] + RANK_SCORE[pair.p2.rank];
+    }
+
+    function classifyPair(p1, p2) {
+      const code = [p1.rank, p2.rank].sort().join('');
+      if (code === 'AD') return 'AD';
+      if (code === 'BC') return 'BC';
+      return code;
+    }
+
+    function evaluatePairing(pairs) {
+      if (pairs.length === 0) return { spread: 0, min: 0, max: 0, idealCount: 0, variance: 0 };
+      let min = Infinity, max = -Infinity, sumAll = 0, idealCount = 0;
+      const sums = pairs.map(pair => {
+        const sc = pairSum(pair);
+        if (sc < min) min = sc;
+        if (sc > max) max = sc;
+        sumAll += sc;
+        const code = classifyPair(pair.p1, pair.p2);
+        if (code === 'AD' || code === 'BC') idealCount++;
+        return sc;
+      });
+      const mean = sumAll / sums.length;
+      const variance = sums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+      return { spread: max - min, min, max, idealCount, variance };
+    }
+
+    function buildBalancedPairsFromList(evenList) {
+      // Sort descending by rank score (already randomized within each rank)
+      const sorted = [...evenList].sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+      const pairs = [];
+      let l = 0, r = sorted.length - 1;
+      while (l < r) {
+        const p1 = sorted[l++];
+        const p2 = sorted[r--];
+        pairs.push({ p1, p2, type: classifyPair(p1, p2), sum: RANK_SCORE[p1.rank] + RANK_SCORE[p2.rank] });
+      }
+
+      // Local swap optimization: minimize spread (max - min), then variance, then maximize AD/BC count
+      let improved = true;
+      let guard = 0;
+      while (improved && guard < 80) {
+        improved = false;
+        guard++;
+        const cur = evaluatePairing(pairs);
+        for (let i = 0; i < pairs.length && !improved; i++) {
+          for (let j = i + 1; j < pairs.length && !improved; j++) {
+            const A = pairs[i], B = pairs[j];
+            const candidates = [
+              [{ p1: A.p1, p2: B.p2 }, { p1: B.p1, p2: A.p2 }],
+              [{ p1: A.p1, p2: B.p1 }, { p1: A.p2, p2: B.p2 }]
+            ];
+            for (const [n1, n2] of candidates) {
+              const oldI = pairs[i], oldJ = pairs[j];
+              pairs[i] = { ...n1, type: classifyPair(n1.p1, n1.p2), sum: RANK_SCORE[n1.p1.rank] + RANK_SCORE[n1.p2.rank] };
+              pairs[j] = { ...n2, type: classifyPair(n2.p1, n2.p2), sum: RANK_SCORE[n2.p1.rank] + RANK_SCORE[n2.p2.rank] };
+              const nxt = evaluatePairing(pairs);
+              const isBetter =
+                nxt.spread < cur.spread ||
+                (nxt.spread === cur.spread && nxt.variance < cur.variance - 1e-6) ||
+                (nxt.spread === cur.spread && Math.abs(nxt.variance - cur.variance) <= 1e-6 && nxt.idealCount > cur.idealCount);
+              if (isBetter) {
+                improved = true;
+                break;
+              } else {
+                pairs[i] = oldI;
+                pairs[j] = oldJ;
+              }
+            }
+          }
+        }
+      }
+
+      // Order stronger/ideal pairs first (AD, BC first, then by pair sum closeness to 5)
+      pairs.sort((a, b) => {
+        const aIdeal = (a.type === 'AD' || a.type === 'BC') ? 0 : 1;
+        const bIdeal = (b.type === 'AD' || b.type === 'BC') ? 0 : 1;
+        if (aIdeal !== bIdeal) return aIdeal - bIdeal;
+        return Math.abs(a.sum - 5) - Math.abs(b.sum - 5);
+      });
+
+      // Normalize display order inside each pair: stronger rank on left
+      pairs.forEach(pair => {
+        if (RANK_SCORE[pair.p2.rank] > RANK_SCORE[pair.p1.rank]) {
+          [pair.p1, pair.p2] = [pair.p2, pair.p1];
+        }
+      });
+
+      return { pairs, metrics: evaluatePairing(pairs) };
+    }
 
     function renderPairs() {
       const container = document.getElementById('ppPairsResult');
@@ -1806,17 +1899,32 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         return;
       }
 
-      const tagBadge = type => {
-        if (type === 'AD') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Ưu tiên A–D</span>';
-        if (type === 'BC') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Ưu tiên B–C</span>';
-        return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Ghép thêm</span>';
+      const tagBadge = pair => {
+        if (pair.type === 'AD') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Cân bằng A–D</span>';
+        if (pair.type === 'BC') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Cân bằng B–C</span>';
+        const label = pair.type.length === 2 ? `${pair.type[0]}–${pair.type[1]}` : 'Ghép thêm';
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Cặp ${label}</span>`;
       };
+
+      const m = lastPairsData.metrics;
+      const spreadCls = m.spread === 0
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+        : m.spread <= 1
+          ? 'bg-indigo-50 border-indigo-200 text-indigo-800'
+          : 'bg-amber-50 border-amber-200 text-amber-800';
+
+      const summaryBar = lastPairsData.pairs.length > 0 ? `
+        <div class="col-span-full rounded-xl border ${spreadCls} px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+          <span>Đã chia <strong>${lastPairsData.pairs.length} cặp</strong> (${m.idealCount} cặp lý tưởng A–D / B–C)</span>
+          <span>Điểm các cặp: <strong>${m.min === m.max ? m.min : m.min + ' – ' + m.max}</strong> · Độ chênh tối đa: <strong>${m.spread}</strong></span>
+        </div>
+      ` : '';
 
       const cards = lastPairsData.pairs.map((pair, idx) => `
         <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-400">CẶP ${idx + 1}</span>
-            ${tagBadge(pair.type)}
+            <span class="text-xs font-extrabold text-slate-400">CẶP ${idx + 1} · <span class="text-slate-600">${pair.sum}đ</span></span>
+            ${tagBadge(pair)}
           </div>
           <div class="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -1843,36 +1951,49 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       ` : '';
 
       container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-left';
-      container.innerHTML = cards + leftoverHtml;
+      container.innerHTML = summaryBar + cards + leftoverHtml;
     }
 
     function makeRandomPairs() {
       const byRank = getActivePlayersByRank();
-      const qA = shuffleArr(byRank.A);
-      const qB = shuffleArr(byRank.B);
-      const qC = shuffleArr(byRank.C);
-      const qD = shuffleArr(byRank.D);
+      // Shuffle inside each rank so repeated clicks produce fresh fair draws
+      const pool = [
+        ...shuffleArr(byRank.A),
+        ...shuffleArr(byRank.B),
+        ...shuffleArr(byRank.C),
+        ...shuffleArr(byRank.D)
+      ];
 
-      const pairs = [];
-      // Priority 1: A + D
-      while (qA.length > 0 && qD.length > 0) {
-        pairs.push({ p1: qA.pop(), p2: qD.pop(), type: 'AD' });
+      if (pool.length < 2) {
+        lastPairsData = { pairs: [], leftover: pool[0] || null, metrics: { spread: 0, min: 0, max: 0, idealCount: 0 } };
+        renderPairs();
+        return;
       }
-      // Priority 2: B + C
-      while (qB.length > 0 && qC.length > 0) {
-        pairs.push({ p1: qB.pop(), p2: qC.pop(), type: 'BC' });
+
+      let bestResult = null;
+      let bestLeftover = null;
+
+      if (pool.length % 2 === 1) {
+        // Test each candidate reserve player (shuffled order breaks ties randomly)
+        const order = shuffleArr(pool.map((_, i) => i));
+        for (const skipIdx of order) {
+          const evenList = pool.filter((_, i) => i !== skipIdx);
+          const candidate = buildBalancedPairsFromList(evenList);
+          if (!bestResult ||
+              candidate.metrics.spread < bestResult.metrics.spread ||
+              (candidate.metrics.spread === bestResult.metrics.spread && candidate.metrics.variance < bestResult.metrics.variance - 1e-6) ||
+              (candidate.metrics.spread === bestResult.metrics.spread && Math.abs(candidate.metrics.variance - bestResult.metrics.variance) <= 1e-6 && candidate.metrics.idealCount > bestResult.metrics.idealCount)) {
+            bestResult = candidate;
+            bestLeftover = pool[skipIdx];
+          }
+        }
+      } else {
+        bestResult = buildBalancedPairsFromList(pool);
       }
-      // Remaining players shuffled & paired randomly
-      const rest = shuffleArr([...qA, ...qB, ...qC, ...qD]);
-      while (rest.length >= 2) {
-        const p1 = rest.pop();
-        const p2 = rest.pop();
-        pairs.push({ p1, p2, type: 'EXTRA' });
-      }
-      const leftover = rest.length === 1 ? rest[0] : null;
-      lastPairsData = { pairs, leftover };
+
+      lastPairsData = { pairs: bestResult.pairs, leftover: bestLeftover, metrics: bestResult.metrics };
       renderPairs();
-      if (pairs.length > 0) showToast(`Đã chia ${pairs.length} cặp thành công!`);
+      showToast(`Đã chia ${bestResult.pairs.length} cặp (độ chênh tối đa: ${bestResult.metrics.spread}đ)`);
     }
 
     document.getElementById('ppMakePairsBtn').addEventListener('click', makeRandomPairs);
@@ -1882,9 +2003,12 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         showToast('Chưa có kết quả chia cặp để copy');
         return;
       }
-      const lines = lastPairsData.pairs.map((p, i) =>
-        `Cặp ${i + 1} (${p.type === 'EXTRA' ? 'Ghép thêm' : p.type}): ${p.p1.name} [${p.p1.rank}] - ${p.p2.name} [${p.p2.rank}]`
-      );
+      const m = lastPairsData.metrics;
+      const lines = [`Kết quả chia cặp (chênh tối đa: ${m.spread}đ, điểm: ${m.min === m.max ? m.min : m.min + '–' + m.max})`];
+      lastPairsData.pairs.forEach((p, i) => {
+        const lbl = p.type === 'AD' || p.type === 'BC' ? `Ưu tiên ${p.type[0]}-${p.type[1]}` : `${p.type[0]}-${p.type[1]}`;
+        lines.push(`Cặp ${i + 1} (${lbl} · ${p.sum}đ): ${p.p1.name} [${p.p1.rank}] - ${p.p2.name} [${p.p2.rank}]`);
+      });
       if (lastPairsData.leftover) {
         lines.push(`Dự bị: ${lastPairsData.leftover.name} [${lastPairsData.leftover.rank}]`);
       }
