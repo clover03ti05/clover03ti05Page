@@ -127,7 +127,7 @@
               </div>
               <h3 class="text-lg font-bold text-slate-900">Quiz Tool</h3>
               <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                Tải lên file text câu hỏi–đáp án, tự động trộn ngẫu nhiên để bạn sắp xếp lại và chấm điểm đúng/sai.
+                Tải lên file text (1 câu có thể gồm 1 hoặc nhiều đáp án), trộn ngẫu nhiên để bạn xếp lại và chấm điểm.
               </p>
             </div>
             <button type="button" data-nav="quiz" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold transition cursor-pointer">
@@ -206,8 +206,8 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <button type="button" data-nav="home" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">← Quay lại Trang chủ</button>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Quiz Tool — Ghép câu hỏi &amp; đáp án</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Tải file text lên, tool sẽ trộn ngẫu nhiên cả câu hỏi lẫn câu trả lời để bạn sắp xếp lại và chấm điểm.</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Quiz Tool — Sắp xếp ý trả lời</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Mỗi câu có thể có 1 hoặc nhiều đáp án (<code class="px-1 py-0.5 rounded bg-slate-200/70 text-slate-700 text-xs">-</code>). Tool trộn tất cả để bạn kéo/chạm xếp lại vào đúng câu và chấm điểm.</p>
           </div>
           <div class="flex bg-slate-200/80 p-1 rounded-xl">
             <button type="button" id="quizTabMatch" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
@@ -225,8 +225,8 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 class="text-base font-bold text-slate-900">1. Tải lên file text (.txt)</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                  Hỗ trợ mỗi dòng dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Câu hỏi | Đáp án</code> (hoặc dấu <code class="px-1 py-0.5 rounded bg-slate-100">::</code>, Tab), hay dạng hai dòng <code class="px-1 py-0.5 rounded bg-slate-100">Q:</code> / <code class="px-1 py-0.5 rounded bg-slate-100">A:</code>.
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                  Hỗ trợ chuẩn định dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Câu 1: Nội dung câu hỏi</code> theo sau là 1 hoặc nhiều dòng đáp án bắt đầu bằng dấu <code class="px-1 py-0.5 rounded bg-slate-100">-</code> (cũng hỗ trợ <code class="px-1 py-0.5 rounded bg-slate-100">Câu hỏi | Đáp án</code>).
                 </p>
               </div>
               <button type="button" id="quizDownloadSampleBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
@@ -243,16 +243,16 @@
 
             <div class="space-y-2">
               <label for="quizPasteArea" class="block text-sm font-bold text-slate-900">2. Hoặc dán / sửa trực tiếp danh sách câu hỏi &amp; đáp án</label>
-              <textarea id="quizPasteArea" rows="6" placeholder="Ví dụ:
-Thủ đô của Việt Nam là gì? | Hà Nội
-Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <textarea id="quizPasteArea" rows="8" placeholder="Câu 1: NƯỚC CÓ TÍNH CHẤT GÌ?
+- Nước ở dạng lỏng, không màu, không mùi, không vị...
+- Nước chảy từ trên cao xuống thấp..." class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
 
             <div id="quizUploadError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <button type="button" id="quizLoadSampleBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
-                Khôi phục 5 cặp câu hỏi mẫu
+                Khôi phục bộ câu hỏi mẫu
               </button>
               <button type="button" id="quizApplyTextBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
                 Áp dụng &amp; trộn ngẫu nhiên →
@@ -266,11 +266,15 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
           <!-- Controls bar -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
-              <span class="font-semibold text-slate-800" id="quizSourceLabel">Nguồn: Bộ mẫu (5 câu)</span>
+              <span class="font-semibold text-slate-800" id="quizSourceLabel">Nguồn: Bộ mẫu</span>
               <span class="hidden sm:inline text-slate-300">|</span>
-              <span class="text-xs text-slate-500">Kéo thả, bấm <strong>↑ / ↓</strong>, hoặc chạm 2 ô đáp án để đổi chỗ.</span>
+              <span class="text-xs text-slate-500">Kéo thả hoặc <strong>chạm 1 ý → chạm câu hỏi</strong>. <strong>Chỉ cần đủ ý, không cần đúng thứ tự.</strong></span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+                <input type="checkbox" id="quizShowHintToggle" checked class="accent-indigo-600 rounded" />
+                Hiện số ý cần xếp
+              </label>
               <button type="button" id="quizQuickShuffleBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
                 🔀 Trộn lại
               </button>
@@ -286,15 +290,21 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
           <!-- Grade Result Banner -->
           <div id="quizGradeBanner" class="hidden rounded-2xl p-4 sm:p-5 border text-sm flex flex-wrap items-center justify-between gap-3"></div>
 
-          <!-- Column Headers -->
-          <div class="hidden md:grid md:grid-cols-12 gap-3 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            <div class="col-span-5">Câu hỏi (đã trộn)</div>
-            <div class="col-span-1 text-center">Ghép</div>
-            <div class="col-span-6">Câu trả lời (sắp xếp lại cho đúng hàng)</div>
+          <!-- Unassigned Answer Pool -->
+          <div id="quizPoolBox" data-drop-zone="__pool__" class="quiz-drop-zone bg-white rounded-2xl border-2 border-dashed border-slate-300 p-4 sm:p-5 shadow-sm transition">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Kho ý trả lời chưa xếp (<span id="quizPoolCount">0</span>)
+              </div>
+              <span id="quizSelectedHint" class="hidden text-xs font-semibold text-indigo-600">
+                Đang chọn 1 ý — bấm vào câu hỏi bên dưới để đưa vào!
+              </span>
+            </div>
+            <div id="quizPoolItems" class="flex flex-wrap gap-2.5"></div>
           </div>
 
-          <!-- Rows Container -->
-          <div id="quizMatchRows" class="space-y-3"></div>
+          <!-- Questions Grid -->
+          <div id="quizQuestionsContainer" class="space-y-4"></div>
         </div>
       </div>
     </section>
@@ -475,47 +485,92 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
       });
     });
 
-    // ---------- QUIZ TOOL (UPLOAD, SHUFFLE, REORDER & GRADE) ----------
-    const DEFAULT_PAIRS = [
-      { id: 'p1', q: 'Trong bóng bàn chuẩn quốc tế, mỗi ván chạm bao nhiêu điểm để thắng?', a: '11 điểm (cách biệt ít nhất 2 điểm)' },
-      { id: 'p2', q: 'Nền tảng Vercel thường được dùng để làm gì?', a: 'Triển khai (deploy) web nhanh từ GitHub' },
-      { id: 'p3', q: 'File HTML mặc định được trình duyệt mở đầu tiên trong thư mục web?', a: 'index.html' },
-      { id: 'p4', q: 'Khi hai bên hoà 10–10 trong bóng bàn, đổi giao bóng sau mỗi mấy điểm?', a: '1 điểm' },
-      { id: 'p5', q: 'Ngôn ngữ nào quyết định màu sắc và bố cục trên trang web?', a: 'CSS' }
-    ];
+    // ---------- QUIZ TOOL (MULTI-ANSWER UPLOAD, SHUFFLE, SORT & GRADE) ----------
+    const DEFAULT_SAMPLE_TEXT = `Câu 1: NƯỚC CÓ TÍNH CHẤT GÌ?
+- Nước ở dạng lỏng, không màu, không mùi, không vị, không có hình dạng nhất định
+- Nước hòa tan một số chất như muối, đường, bột ngọt, . . .
+- Nước chảy từ trên cao xuống thấp và chảy lan ra khắp mọi phía
+- Nước có thể thấm qua vải, giấy, . . . nhưng không thấm qua sắt, ni-lông, . . .
+Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ HÒA TAN TRONG NƯỚC?
+- Đường là chất có thể hòa tan trong nước`;
 
-    function pairsToText(pairs) {
-      return pairs.map(p => `${p.q} | ${p.a}`).join('\n');
-    }
-
-    function parsePairsText(raw) {
+    function parseQuizText(raw) {
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const result = [];
-      let pendingQ = null;
+      const questions = [];
+      let currentQ = null;
+      let pendingPairQ = null;
+      let qSeq = 0;
+
+      const isQuestionHeader = line => /^(câu|cau|bài|bai|q)\s*\d*\s*[:.\)]\s*/i.test(line);
+      const isBulletAnswer = line => /^[-–—•*+]\s+/.test(line);
 
       for (const line of lines) {
-        if (/^(q|hỏi|cau\s*hoi)\s*:/i.test(line)) {
-          pendingQ = line.replace(/^(q|hỏi|cau\s*hoi)\s*:/i, '').trim();
+        // Explicit "Câu N: ..." format (supports 1 or many "- ..." answers below)
+        if (isQuestionHeader(line)) {
+          const text = line.replace(/^(câu|cau|bài|bai|q)\s*\d*\s*[:.\)]\s*/i, '').trim();
+          if (text) {
+            currentQ = { id: 'q_' + (++qSeq), prompt: text, answers: [] };
+            questions.push(currentQ);
+          }
+          pendingPairQ = null;
           continue;
         }
-        if (/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i.test(line) && pendingQ !== null) {
-          const ans = line.replace(/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i, '').trim();
-          if (pendingQ && ans) result.push({ id: 'p_' + result.length + '_' + Date.now(), q: pendingQ, a: ans });
-          pendingQ = null;
+
+        // Bullet line belonging to current question
+        if (isBulletAnswer(line) && currentQ) {
+          const ansText = line.replace(/^[-–—•*+]\s+/, '').trim();
+          if (ansText) currentQ.answers.push(ansText);
           continue;
         }
+
+        // "A: ..." line matching previous "Q: ..." line
+        if (/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i.test(line) && pendingPairQ) {
+          const ansText = line.replace(/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i, '').trim();
+          if (ansText) pendingPairQ.answers.push(ansText);
+          continue;
+        }
+
+        // One-line fallback: "Question | Answer" or "::" or Tab
         let parts = null;
         if (line.includes('|')) parts = line.split('|');
         else if (line.includes('::')) parts = line.split('::');
         else if (line.includes('\t')) parts = line.split('\t');
-        else if (line.includes(' - ')) parts = line.split(' - ');
         if (parts && parts.length >= 2) {
-          const q = parts[0].trim();
-          const a = parts.slice(1).join(' | ').trim();
-          if (q && a) result.push({ id: 'p_' + result.length + '_' + Date.now(), q, a });
+          const qText = parts[0].trim();
+          const aText = parts.slice(1).join(' | ').trim();
+          if (qText && aText) {
+            const qObj = { id: 'q_' + (++qSeq), prompt: qText, answers: [aText] };
+            questions.push(qObj);
+            currentQ = qObj;
+            pendingPairQ = null;
+            continue;
+          }
+        }
+
+        // Non-bullet line without header: treat as continuation if no answers yet, else start a new question
+        if (currentQ && currentQ.answers.length === 0) {
+          currentQ.prompt += ' ' + line;
+        } else if (currentQ && currentQ.answers.length > 0 && line.endsWith('?')) {
+          currentQ = { id: 'q_' + (++qSeq), prompt: line, answers: [] };
+          questions.push(currentQ);
+        } else if (currentQ && currentQ.answers.length > 0) {
+          // Treat plain line after a question's bullets as another answer
+          currentQ.answers.push(line);
+        } else {
+          currentQ = { id: 'q_' + (++qSeq), prompt: line, answers: [] };
+          questions.push(currentQ);
+          pendingPairQ = currentQ;
         }
       }
-      return result;
+
+      // Keep only questions that have at least 1 answer
+      return questions.filter(q => q.prompt && q.answers.length > 0);
+    }
+
+    function questionsToText(qs) {
+      return qs.map((q, idx) =>
+        `Câu ${idx + 1}: ${q.prompt}\n` + q.answers.map(a => `- ${a}`).join('\n')
+      ).join('\n');
     }
 
     function shuffleArray(arr) {
@@ -527,14 +582,17 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
       return copy;
     }
 
-    let quizPairs = safeGet('gc_quiz_pairs', DEFAULT_PAIRS);
-    if (!Array.isArray(quizPairs) || quizPairs.length === 0) quizPairs = [...DEFAULT_PAIRS];
-    let quizSourceName = safeGet('gc_quiz_source', 'Bộ mẫu');
-    let shuffledQs = [];
-    let shuffledAs = [];
+    const DEFAULT_QUESTIONS = parseQuizText(DEFAULT_SAMPLE_TEXT);
+    let quizQuestions = safeGet('gc_quiz_multi_qs', DEFAULT_QUESTIONS);
+    if (!Array.isArray(quizQuestions) || quizQuestions.length === 0) quizQuestions = DEFAULT_QUESTIONS;
+    let quizSourceName = safeGet('gc_quiz_multi_src', 'Bộ mẫu');
+
+    let roundQs = [];       // shuffled question order
+    let allAnswers = [];    // flat list of { id, qId, text, assignedTo: '__pool__' | qId }
     let quizGraded = false;
-    let selectedAnswerIdx = null;
-    let dragFromIdx = null;
+    let selectedAnsId = null;
+    let draggingAnsId = null;
+    let showHint = true;
 
     const quizTabMatch = document.getElementById('quizTabMatch');
     const quizTabUpload = document.getElementById('quizTabUpload');
@@ -547,10 +605,14 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
     const quizFileName = document.getElementById('quizFileName');
     const quizDropZone = document.getElementById('quizDropZone');
     const quizUploadError = document.getElementById('quizUploadError');
-    const quizMatchRows = document.getElementById('quizMatchRows');
+    const quizPoolBox = document.getElementById('quizPoolBox');
+    const quizPoolCount = document.getElementById('quizPoolCount');
+    const quizPoolItems = document.getElementById('quizPoolItems');
+    const quizSelectedHint = document.getElementById('quizSelectedHint');
+    const quizQuestionsContainer = document.getElementById('quizQuestionsContainer');
     const quizGradeBanner = document.getElementById('quizGradeBanner');
     const quizClearGradeBtn = document.getElementById('quizClearGradeBtn');
-    const quizGradeBtn = document.getElementById('quizGradeBtn');
+    const quizShowHintToggle = document.getElementById('quizShowHintToggle');
 
     function setQuizTab(tab) {
       const isMatch = tab === 'match';
@@ -560,117 +622,175 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
         (isMatch ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
       quizTabUpload.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
         (!isMatch ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-      if (isMatch) renderQuizMatch();
-      else quizPasteArea.value = pairsToText(quizPairs);
+      if (isMatch) renderQuizBoard();
+      else quizPasteArea.value = questionsToText(quizQuestions);
     }
 
     quizTabMatch.addEventListener('click', () => setQuizTab('match'));
     quizTabUpload.addEventListener('click', () => setQuizTab('upload'));
+    quizShowHintToggle.addEventListener('change', () => {
+      showHint = quizShowHintToggle.checked;
+      renderQuizBoard();
+    });
 
     function startNewShuffle() {
       quizGraded = false;
-      selectedAnswerIdx = null;
-      shuffledQs = shuffleArray(quizPairs);
-      shuffledAs = shuffleArray(quizPairs);
-      // Avoid accidental all-matching starting order when >= 2 items
-      if (quizPairs.length >= 2) {
-        let tries = 0;
-        while (tries < 6 && shuffledAs.every((item, idx) => item.id === shuffledQs[idx].id)) {
-          shuffledAs = shuffleArray(quizPairs);
-          tries++;
-        }
-      }
-      renderQuizMatch();
+      selectedAnsId = null;
+      draggingAnsId = null;
+      roundQs = shuffleArray(quizQuestions);
+      let flat = [];
+      let aSeq = 0;
+      quizQuestions.forEach(q => {
+        q.answers.forEach(text => {
+          flat.push({ id: 'a_' + (++aSeq), qId: q.id, text, assignedTo: '__pool__' });
+        });
+      });
+      allAnswers = shuffleArray(flat);
+      renderQuizBoard();
     }
 
-    function swapAnswers(i, j) {
-      if (i === j || i < 0 || j < 0 || i >= shuffledAs.length || j >= shuffledAs.length) return;
-      [shuffledAs[i], shuffledAs[j]] = [shuffledAs[j], shuffledAs[i]];
+    function assignAnswer(ansId, targetZone) {
+      const item = allAnswers.find(a => a.id === ansId);
+      if (!item) return;
+      item.assignedTo = targetZone;
+      selectedAnsId = null;
       quizGraded = false;
-      selectedAnswerIdx = null;
-      renderQuizMatch();
+      renderQuizBoard();
     }
 
-    function renderQuizMatch() {
-      quizCountBadge.textContent = quizPairs.length;
-      quizSourceLabel.textContent = `Nguồn: ${quizSourceName} (${quizPairs.length} câu)`;
-      quizClearGradeBtn.classList.toggle('hidden', !quizGraded);
+    function getQuestionTitleById(qId) {
+      const idx = roundQs.findIndex(q => q.id === qId);
+      if (idx === -1) return '';
+      return `Câu ${idx + 1}`;
+    }
 
-      if (shuffledQs.length === 0) {
-        quizMatchRows.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Chưa có dữ liệu câu hỏi. Hãy vào tab <strong>Tải file text</strong> để thêm nhé.</div>';
-        quizGradeBanner.classList.add('hidden');
-        return;
-      }
+    function renderAnswerCard(ans, contextZone) {
+      const isSelected = !quizGraded && selectedAnsId === ans.id;
+      const isCorrect = quizGraded && contextZone !== '__pool__' && ans.qId === contextZone;
+      const isWrong = quizGraded && contextZone !== '__pool__' && ans.qId !== contextZone;
 
-      let correctCount = 0;
-      const rowsHtml = shuffledQs.map((qItem, idx) => {
-        const aItem = shuffledAs[idx];
-        const isCorrect = quizGraded && aItem.id === qItem.id;
-        if (isCorrect) correctCount++;
+      let cardCls = 'bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800';
+      if (isSelected) cardCls = 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200 text-indigo-950';
+      else if (isCorrect) cardCls = 'bg-emerald-50 border-emerald-400 text-emerald-950';
+      else if (isWrong) cardCls = 'bg-rose-50 border-rose-400 text-rose-950';
 
-        const rowBorder = !quizGraded
-          ? 'border-slate-200 bg-white'
-          : (isCorrect ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40');
-
-        const ansSelected = !quizGraded && selectedAnswerIdx === idx;
-        const ansStyle = ansSelected
-          ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
-          : (!quizGraded ? 'border-slate-200 bg-slate-50 hover:border-indigo-300' : (isCorrect ? 'border-emerald-300 bg-white' : 'border-rose-300 bg-white'));
-
-        const statusBadge = !quizGraded
-          ? ''
-          : (isCorrect
-              ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Đúng</span>'
-              : '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">✕ Sai</span>');
-
-        const correctionHtml = (quizGraded && !isCorrect)
-          ? `<div class="mt-2 text-xs text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2.5 py-1.5">Đáp án đúng: <strong class="text-slate-800">${escapeHtml(qItem.a)}</strong></div>`
+      const badge = isCorrect
+        ? '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-800">✓ Đúng</span>'
+        : isWrong
+          ? `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-200/80 text-rose-800">✕ Sai · thuộc ${getQuestionTitleById(ans.qId)}</span>`
           : '';
 
+      const removeBtn = contextZone !== '__pool__'
+        ? `<button type="button" data-unassign="${ans.id}" title="Trả về kho" class="shrink-0 text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer">×</button>`
+        : '';
+
+      return `
+        <div draggable="true" data-ans-id="${ans.id}" class="quiz-ans-chip rounded-xl border-2 ${cardCls} px-3 py-2 text-xs sm:text-sm leading-snug flex items-start justify-between gap-2 transition cursor-grab active:cursor-grabbing max-w-full">
+          <div class="flex items-start gap-1.5 min-w-0">
+            <span class="text-slate-400 select-none shrink-0 mt-0.5">⋮⋮</span>
+            <span class="break-words">${escapeHtml(ans.text)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0 mt-0.5">
+            ${badge}
+            ${removeBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizBoard() {
+      const totalAns = allAnswers.length;
+      quizCountBadge.textContent = `${quizQuestions.length} câu`;
+      quizSourceLabel.textContent = `Nguồn: ${quizSourceName} (${quizQuestions.length} câu · ${totalAns} ý)`;
+      quizClearGradeBtn.classList.toggle('hidden', !quizGraded);
+      quizSelectedHint.classList.toggle('hidden', !selectedAnsId);
+
+      // Pool
+      const poolItems = allAnswers.filter(a => a.assignedTo === '__pool__');
+      quizPoolCount.textContent = poolItems.length;
+      if (poolItems.length === 0) {
+        quizPoolItems.innerHTML = '<div class="text-xs text-emerald-700 font-semibold py-2">✓ Đã xếp hết các ý trả lời vào các câu hỏi bên dưới! Bấm "Chấm điểm" để kiểm tra.</div>';
+      } else {
+        quizPoolItems.innerHTML = poolItems.map(a => renderAnswerCard(a, '__pool__')).join('');
+      }
+
+      // Highlight pool drop zone if an answer is selected
+      quizPoolBox.classList.toggle('border-indigo-400', Boolean(selectedAnsId));
+
+      // Questions
+      let correctAnsCount = 0;
+      let fullyCorrectQs = 0;
+
+      quizQuestionsContainer.innerHTML = roundQs.map((q, idx) => {
+        const placed = allAnswers.filter(a => a.assignedTo === q.id);
+        const expectedCount = q.answers.length;
+        const rightPlaced = placed.filter(a => a.qId === q.id).length;
+        const wrongPlaced = placed.length - rightPlaced;
+        if (quizGraded) {
+          correctAnsCount += rightPlaced;
+          if (rightPlaced === expectedCount && wrongPlaced === 0) fullyCorrectQs++;
+        }
+
+        const missingItems = quizGraded
+          ? allAnswers.filter(a => a.qId === q.id && a.assignedTo !== q.id)
+          : [];
+
+        const zoneHighlight = !quizGraded && selectedAnsId
+          ? 'border-indigo-400 bg-indigo-50/25 cursor-pointer'
+          : (quizGraded
+              ? (rightPlaced === expectedCount && wrongPlaced === 0 ? 'border-emerald-400 bg-emerald-50/20' : 'border-rose-300 bg-white')
+              : 'border-slate-200 bg-white');
+
+        const counterText = showHint ? `${placed.length} / ${expectedCount} ý` : `${placed.length} ý`;
+        const counterCls = showHint && placed.length === expectedCount && !quizGraded
+          ? 'bg-emerald-100 text-emerald-700'
+          : 'bg-slate-100 text-slate-600';
+
+        const missingHtml = (quizGraded && missingItems.length > 0)
+          ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+               <div class="font-bold mb-1">Thiếu ${missingItems.length} ý đúng của câu này:</div>
+               <ul class="list-disc pl-4 space-y-0.5">${missingItems.map(m => `<li>${escapeHtml(m.text)}</li>`).join('')}</ul>
+             </div>`
+          : '';
+
+        const statusBadge = !quizGraded ? '' : (
+          rightPlaced === expectedCount && wrongPlaced === 0
+            ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Đúng hoàn toàn</span>'
+            : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Đúng ${rightPlaced}/${expectedCount}${wrongPlaced > 0 ? ` · dư ${wrongPlaced} ý sai` : ''}</span>`
+        );
+
         return `
-          <div class="rounded-2xl border-2 ${rowBorder} p-3.5 sm:p-4 shadow-sm transition">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-              <!-- Question -->
-              <div class="md:col-span-5 flex items-start gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                <div class="text-sm font-semibold text-slate-900 leading-snug">${escapeHtml(qItem.q)}</div>
+          <div data-drop-zone="${q.id}" class="quiz-drop-zone rounded-2xl border-2 ${zoneHighlight} p-4 sm:p-5 shadow-sm transition">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div class="flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(q.prompt)}</h2>
               </div>
-
-              <!-- Link Icon -->
-              <div class="hidden md:flex md:col-span-1 items-center justify-center text-slate-300 font-bold text-lg">
-                ⇄
-              </div>
-
-              <!-- Reorderable Answer -->
-              <div class="md:col-span-6">
-                <div draggable="true" data-idx="${idx}" class="quiz-ans-card rounded-xl border-2 ${ansStyle} p-3 flex items-center justify-between gap-2 transition cursor-grab active:cursor-grabbing">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-slate-400 text-sm select-none shrink-0" title="Kéo thả để sắp xếp">⋮⋮</span>
-                    <span class="text-sm text-slate-800 leading-snug break-words">${escapeHtml(aItem.a)}</span>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    ${statusBadge}
-                    <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Đưa lên" class="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold disabled:opacity-30 cursor-pointer">↑</button>
-                    <button type="button" data-move-down="${idx}" ${idx === shuffledAs.length - 1 ? 'disabled' : ''} title="Đưa xuống" class="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold disabled:opacity-30 cursor-pointer">↓</button>
-                  </div>
-                </div>
-                ${correctionHtml}
+              <div class="flex items-center gap-2 shrink-0">
+                ${statusBadge}
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${counterCls}">${counterText}</span>
               </div>
             </div>
+
+            <div class="min-h-[60px] rounded-xl bg-slate-50/70 border border-dashed border-slate-200 p-2.5 flex flex-col gap-2">
+              ${placed.length === 0
+                ? `<div class="text-xs text-slate-400 text-center py-3">${selectedAnsId ? 'Bấm vào đây để thả ý đang chọn vào câu hỏi này' : 'Kéo hoặc chọn ý trả lời từ kho thả vào đây'}</div>`
+                : placed.map(a => renderAnswerCard(a, q.id)).join('')}
+            </div>
+            ${missingHtml}
           </div>
         `;
       }).join('');
 
-      quizMatchRows.innerHTML = rowsHtml;
-
+      // Grade summary banner
       if (quizGraded) {
-        const pct = Math.round((correctCount / shuffledQs.length) * 100);
-        const perfect = correctCount === shuffledQs.length;
+        const pct = totalAns === 0 ? 0 : Math.round((correctAnsCount / totalAns) * 100);
+        const perfect = correctAnsCount === totalAns && poolItems.length === 0 && fullyCorrectQs === roundQs.length;
         quizGradeBanner.className = `rounded-2xl p-4 sm:p-5 border text-sm flex flex-wrap items-center justify-between gap-3 ${perfect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
         quizGradeBanner.innerHTML = `
           <div>
-            <div class="font-extrabold text-base">${perfect ? '🏆 Tuyệt vời! Bạn sắp xếp đúng toàn bộ.' : `📊 Kết quả: Đúng ${correctCount}/${shuffledQs.length} câu (${pct}%)`}</div>
-            <div class="text-xs opacity-80 mt-0.5">${perfect ? 'Nhấn "Trộn lại" nếu muốn thử sức thêm một vòng mới.' : 'Các câu sai đã hiển thị đáp án đúng ngay bên dưới — bấm "Sửa tiếp" hoặc kéo đổi chỗ để chấm lại.'}</div>
+            <div class="font-extrabold text-base">${perfect ? '🏆 Tuyệt vời! Bạn đã xếp đúng toàn bộ.' : `📊 Kết quả: Đúng ${correctAnsCount}/${totalAns} ý (${pct}%) · ${fullyCorrectQs}/${roundQs.length} câu đúng trọn vẹn`}</div>
+            <div class="text-xs opacity-80 mt-0.5">${perfect ? 'Bấm "Trộn lại" nếu muốn thử sức thêm vòng mới.' : (poolItems.length > 0 ? `Còn ${poolItems.length} ý chưa xếp trong kho. ` : '') + 'Các ý sai và ý thiếu đã được đánh dấu bên dưới.'}</div>
           </div>
           <button type="button" id="quizBannerReshuffleBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
             🔀 Trộn &amp; làm lại
@@ -682,95 +802,87 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
         quizGradeBanner.classList.add('hidden');
       }
 
-      // Attach reorder controls
-      quizMatchRows.querySelectorAll('[data-move-up]').forEach(btn => {
-        btn.addEventListener('click', e => {
+      // Attach listeners for answer chips
+      document.querySelectorAll('.quiz-ans-chip').forEach(chip => {
+        const ansId = chip.dataset.ansId;
+        chip.addEventListener('click', e => {
+          if (e.target.closest('[data-unassign]')) return;
           e.stopPropagation();
-          const idx = Number(btn.dataset.moveUp);
-          swapAnswers(idx, idx - 1);
+          selectedAnsId = (selectedAnsId === ansId) ? null : ansId;
+          renderQuizBoard();
         });
-      });
-      quizMatchRows.querySelectorAll('[data-move-down]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          const idx = Number(btn.dataset.moveDown);
-          swapAnswers(idx, idx + 1);
+        chip.addEventListener('dragstart', e => {
+          draggingAnsId = ansId;
+          e.dataTransfer.effectAllowed = 'move';
+          chip.classList.add('opacity-50');
+        });
+        chip.addEventListener('dragend', () => {
+          chip.classList.remove('opacity-50');
+          draggingAnsId = null;
         });
       });
 
-      // Click-to-swap & Drag-and-Drop
-      quizMatchRows.querySelectorAll('.quiz-ans-card').forEach(card => {
-        const idx = Number(card.dataset.idx);
-        card.addEventListener('click', () => {
-          if (selectedAnswerIdx === null) {
-            selectedAnswerIdx = idx;
-            renderQuizMatch();
-          } else if (selectedAnswerIdx === idx) {
-            selectedAnswerIdx = null;
-            renderQuizMatch();
-          } else {
-            swapAnswers(selectedAnswerIdx, idx);
-            showToast('Đã đổi chỗ 2 đáp án');
-          }
+      document.querySelectorAll('[data-unassign]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          assignAnswer(btn.dataset.unassign, '__pool__');
         });
-        card.addEventListener('dragstart', e => {
-          dragFromIdx = idx;
-          e.dataTransfer.effectAllowed = 'move';
-          card.classList.add('opacity-50');
+      });
+
+      // Attach listeners for drop zones (pool + each question)
+      document.querySelectorAll('.quiz-drop-zone').forEach(zone => {
+        const zoneId = zone.dataset.dropZone;
+        zone.addEventListener('click', () => {
+          if (selectedAnsId) assignAnswer(selectedAnsId, zoneId);
         });
-        card.addEventListener('dragend', () => {
-          card.classList.remove('opacity-50');
-          dragFromIdx = null;
-        });
-        card.addEventListener('dragover', e => {
+        zone.addEventListener('dragover', e => {
           e.preventDefault();
-          card.classList.add('border-indigo-400');
+          zone.classList.add('ring-2', 'ring-indigo-300');
         });
-        card.addEventListener('dragleave', () => {
-          card.classList.remove('border-indigo-400');
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('ring-2', 'ring-indigo-300');
         });
-        card.addEventListener('drop', e => {
+        zone.addEventListener('drop', e => {
           e.preventDefault();
-          card.classList.remove('border-indigo-400');
-          if (dragFromIdx !== null && dragFromIdx !== idx) {
-            swapAnswers(dragFromIdx, idx);
-          }
+          zone.classList.remove('ring-2', 'ring-indigo-300');
+          if (draggingAnsId) assignAnswer(draggingAnsId, zoneId);
         });
       });
     }
 
-    quizQuickShuffleBtn.addEventListener('click', () => {
+    document.getElementById('quizQuickShuffleBtn').addEventListener('click', () => {
       startNewShuffle();
-      showToast('Đã trộn ngẫu nhiên câu hỏi và đáp án');
+      showToast('Đã trộn ngẫu nhiên câu hỏi và tất cả ý trả lời');
     });
 
-    quizGradeBtn.addEventListener('click', () => {
-      if (shuffledQs.length === 0) return;
+    document.getElementById('quizGradeBtn').addEventListener('click', () => {
+      if (allAnswers.length === 0) return;
       quizGraded = true;
-      selectedAnswerIdx = null;
-      renderQuizMatch();
+      selectedAnsId = null;
+      renderQuizBoard();
     });
 
     quizClearGradeBtn.addEventListener('click', () => {
       quizGraded = false;
-      renderQuizMatch();
+      renderQuizBoard();
     });
 
     function loadQuizText(text, sourceLabel) {
-      const parsed = parsePairsText(text);
-      if (parsed.length < 2) {
-        quizUploadError.textContent = 'Cần ít nhất 2 cặp câu hỏi – đáp án hợp lệ (ví dụ: Câu hỏi | Đáp án).';
+      const parsed = parseQuizText(text);
+      if (parsed.length === 0) {
+        quizUploadError.textContent = 'Không tìm thấy câu hỏi – đáp án hợp lệ. Hãy dùng dạng "Câu 1: ..." kèm các dòng đáp án bắt đầu bằng "- ".';
         quizUploadError.classList.remove('hidden');
         return false;
       }
       quizUploadError.classList.add('hidden');
-      quizPairs = parsed;
+      quizQuestions = parsed;
       quizSourceName = sourceLabel;
-      safeSet('gc_quiz_pairs', quizPairs);
-      safeSet('gc_quiz_source', quizSourceName);
+      safeSet('gc_quiz_multi_qs', quizQuestions);
+      safeSet('gc_quiz_multi_src', quizSourceName);
       setQuizTab('match');
       startNewShuffle();
-      showToast(`Đã tải ${parsed.length} câu và trộn ngẫu nhiên!`);
+      const totalAns = parsed.reduce((sum, q) => sum + q.answers.length, 0);
+      showToast(`Đã tải ${parsed.length} câu (${totalAns} ý) và trộn ngẫu nhiên!`);
       return true;
     }
 
@@ -811,13 +923,13 @@ Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3
     });
 
     document.getElementById('quizLoadSampleBtn').addEventListener('click', () => {
-      quizPasteArea.value = pairsToText(DEFAULT_PAIRS);
+      quizPasteArea.value = DEFAULT_SAMPLE_TEXT;
       quizFileName.textContent = 'Đang dùng bộ câu hỏi mẫu.';
-      loadQuizText(pairsToText(DEFAULT_PAIRS), 'Bộ mẫu');
+      loadQuizText(DEFAULT_SAMPLE_TEXT, 'Bộ mẫu');
     });
 
     document.getElementById('quizDownloadSampleBtn').addEventListener('click', () => {
-      const blob = new Blob([pairsToText(DEFAULT_PAIRS) + '\n'], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([DEFAULT_SAMPLE_TEXT + '\n'], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
