@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Tool — Góc Công Cụ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              ink: '#0F172A',
+              indigo: '#4F46E5',
+              coral: '#F97316',
+              mint: '#10B981',
+              canvas: '#F8FAFC'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .dot-bg {
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .view-panel {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    canvas#pongCanvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group cursor-pointer">
+        <span class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm group-hover:bg-indigo-600 transition">
+          GC
+        </span>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-sm sm:text-base">Góc Công Cụ</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Thử nghiệm &amp; Ý tưởng cá nhân</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Trang chủ
+        </button>
+        <button type="button" data-nav="quiz" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Quiz
+        </button>
+        <button type="button" data-nav="pingpong" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Pingpong
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view-panel hidden">
+      <div class="dot-bg border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 py-12 sm:py-16 text-center">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-sm mb-5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Sẵn sàng triển khai lên Vercel
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-2xl mx-auto leading-tight">
+            Nơi lưu giữ những
+            <span class="bg-gradient-to-r from-indigo-600 to-orange-500 bg-clip-text text-transparent">chức năng tự nghĩ ra</span>
+          </h1>
+          <p class="mt-4 text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Một góc nhỏ gọn gàng để mình biến các ý tưởng vụn vặt thành công cụ chạy được ngay trên trình duyệt — bắt đầu với <strong>Quiz Tool</strong> và <strong>Pingpong Tool</strong>.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" data-nav="quiz" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+              Mở Quiz Tool →
+            </button>
+            <button type="button" data-nav="pingpong" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+              Mở Pingpong Tool →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 py-10">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Danh sách công cụ</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Chọn một sub-page bên dưới để dùng thử ngay.</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-full">2 hoạt động</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Quiz Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-indigo-300 transition">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                  ?
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">/quiz</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Quiz Tool</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Làm trắc nghiệm nhanh, xem giải thích tức thì và tự thêm hoặc xoá câu hỏi của riêng bạn.
+              </p>
+            </div>
+            <button type="button" data-nav="quiz" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold transition cursor-pointer">
+              Vào Quiz Tool
+            </button>
+          </div>
+
+          <!-- Pingpong Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-orange-300 transition">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl">
+                  🏓
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700">/pingpong</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Pingpong Tool</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Gồm bảng điểm bóng bàn chuẩn luật (tự tính lượt giao bóng, deuce) và game mini chơi trực tiếp.
+              </p>
+            </div>
+            <button type="button" data-nav="pingpong" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-orange-500 text-white text-sm font-semibold transition cursor-pointer">
+              Vào Pingpong Tool
+            </button>
+          </div>
+
+          <!-- Coming Soon Card -->
+          <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center text-xl font-bold">
+                  +
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">Sắp tới</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-700">Ý tưởng tiếp theo</h3>
+              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                Ô trống chờ chức năng thứ 3 do bạn nghĩ ra — chỉ cần thêm một thư mục mới là Vercel tự nhận.
+              </p>
+            </div>
+            <div class="mt-6 text-xs font-medium text-slate-400 text-center py-2.5 rounded-xl border border-slate-200 bg-white">
+              Đang lên ý tưởng…
+            </div>
+          </div>
+        </div>
+
+        <!-- Palette Note -->
+        <div class="mt-10 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bảng màu chủ đạo</div>
+            <p class="text-sm text-slate-700 mt-1 max-w-xl">
+              Mình chọn bộ ba <strong>Chàm (Indigo)</strong> cho tinh thần tò mò học hỏi ở Quiz, <strong>Cam san hô</strong> cho năng lượng phản xạ nhanh ở Pingpong, trên nền <strong>Xám sáng</strong> gọn gàng.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="flex flex-col items-center gap-1">
+              <span class="w-9 h-9 rounded-xl bg-[#4F46E5] shadow-sm"></span>
+              <span class="text-[10px] font-mono text-slate-500">#4F46E5</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="w-9 h-9 rounded-xl bg-[#F97316] shadow-sm"></span>
+              <span class="text-[10px] font-mono text-slate-500">#F97316</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="w-9 h-9 rounded-xl bg-[#0F172A] shadow-sm"></span>
+              <span class="text-[10px] font-mono text-slate-500">#0F172A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: QUIZ TOOL ==================== -->
+    <section id="view-quiz" class="view-panel">
+      <div class="max-w-3xl mx-auto px-4 py-8 sm:py-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <button type="button" data-nav="home" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">← Quay lại Trang chủ</button>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Quiz Tool</h1>
+          </div>
+          <div class="flex bg-slate-200/80 p-1 rounded-xl">
+            <button type="button" id="quizTabPlay" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+              Làm bài
+            </button>
+            <button type="button" id="quizTabManage" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Quản lý câu hỏi (<span id="quizCountBadge">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Play Panel -->
+        <div id="quizPlayPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="h-1.5 bg-slate-100">
+            <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="quizPlayBody" class="p-6 sm:p-8"></div>
+        </div>
+
+        <!-- Quiz Manage Panel -->
+        <div id="quizManagePanel" class="hidden space-y-6">
+          <form id="quizAddForm" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Thêm câu hỏi mới</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="qPrompt">Nội dung câu hỏi</label>
+              <input id="qPrompt" type="text" required placeholder="Ví dụ: Hành tinh nào gần Mặt Trời nhất?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="qOpt0" type="text" required placeholder="Đáp án A" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="qOpt1" type="text" required placeholder="Đáp án B" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="qOpt2" type="text" required placeholder="Đáp án C" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="qOpt3" type="text" required placeholder="Đáp án D" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="qAnswer">Đáp án đúng</label>
+                <select id="qAnswer" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="0">A</option>
+                  <option value="1">B</option>
+                  <option value="2">C</option>
+                  <option value="3">D</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="qNote">Giải thích ngắn (tuỳ chọn)</label>
+                <input id="qNote" type="text" placeholder="Hiện ra sau khi chọn đáp án" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="quizResetDefaultsBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                Khôi phục câu hỏi mẫu
+              </button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+                + Lưu câu hỏi
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-4">Bộ câu hỏi hiện tại</h2>
+            <div id="quizList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PINGPONG TOOL ==================== -->
+    <section id="view-pingpong" class="view-panel hidden">
+      <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <button type="button" data-nav="home" class="text-xs font-semibold text-orange-600 hover:underline cursor-pointer">← Quay lại Trang chủ</button>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pingpong Tool</h1>
+          </div>
+          <div class="flex bg-slate-200/80 p-1 rounded-xl">
+            <button type="button" id="ppTabScore" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-orange-600 shadow-sm transition cursor-pointer">
+              Bảng điểm
+            </button>
+            <button type="button" id="ppTabGame" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Chơi mini game
+            </button>
+          </div>
+        </div>
+
+        <!-- Scoreboard Panel -->
+        <div id="ppScorePanel" class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-600">Chạm điểm:</span>
+              <button type="button" data-target="11" class="pp-target-btn px-3 py-1 rounded-lg font-semibold bg-orange-500 text-white cursor-pointer">11</button>
+              <button type="button" data-target="21" class="pp-target-btn px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">21</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ppUndoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40">
+                Hoàn tác
+              </button>
+              <button type="button" id="ppResetBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+                Ván mới
+              </button>
+            </div>
+          </div>
+
+          <div id="ppBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Player A -->
+            <div id="ppCardA" class="bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-sm flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-3 gap-2">
+                <input id="ppNameA" type="text" value="Người chơi A" class="font-bold text-slate-800 text-base bg-transparent border-b border-transparent focus:border-indigo-400 focus:outline-none w-full" />
+                <span id="ppServeA" class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Giao bóng</span>
+              </div>
+              <div id="ppScoreA" class="text-7xl sm:text-8xl font-extrabold text-indigo-600 tabular-nums my-3 select-none">0</div>
+              <div class="flex items-center gap-3 w-full mt-2">
+                <button type="button" id="ppMinusA" class="w-12 h-12 rounded-xl border border-slate-300 text-slate-700 font-bold text-xl hover:bg-slate-50 cursor-pointer">−</button>
+                <button type="button" id="ppPlusA" class="flex-1 h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm cursor-pointer">+1 điểm</button>
+              </div>
+            </div>
+
+            <!-- Player B -->
+            <div id="ppCardB" class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-3 gap-2">
+                <input id="ppNameB" type="text" value="Người chơi B" class="font-bold text-slate-800 text-base bg-transparent border-b border-transparent focus:border-orange-400 focus:outline-none w-full" />
+                <span id="ppServeB" class="hidden shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Giao bóng</span>
+              </div>
+              <div id="ppScoreB" class="text-7xl sm:text-8xl font-extrabold text-orange-500 tabular-nums my-3 select-none">0</div>
+              <div class="flex items-center gap-3 w-full mt-2">
+                <button type="button" id="ppMinusB" class="w-12 h-12 rounded-xl border border-slate-300 text-slate-700 font-bold text-xl hover:bg-slate-50 cursor-pointer">−</button>
+                <button type="button" id="ppPlusB" class="flex-1 h-12 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-base shadow-sm cursor-pointer">+1 điểm</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Match History -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">Lịch sử các ván đã kết thúc</h2>
+              <button type="button" id="ppClearHistBtn" class="text-xs font-medium text-slate-400 hover:text-red-500 cursor-pointer">Xoá lịch sử</button>
+            </div>
+            <div id="ppHistory" class="text-sm text-slate-500">Chưa có ván nào kết thúc.</div>
+          </div>
+        </div>
+
+        <!-- Mini Game Panel -->
+        <div id="ppGamePanel" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-600">Độ khó:</span>
+              <select id="pongDifficulty" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-medium text-slate-700">
+                <option value="easy">Dễ</option>
+                <option value="medium" selected>Vừa</option>
+                <option value="hard">Khó</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="pongMuteBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                🔊 Âm thanh
+              </button>
+              <button type="button" id="pongStartBtn" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white cursor-pointer">
+                Bắt đầu
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-md">
+            <div class="flex items-center justify-between text-white text-xs sm:text-sm font-semibold px-2 pb-2">
+              <span class="text-indigo-300">Bạn: <span id="pongPlayerScore" class="text-white font-extrabold text-base">0</span></span>
+              <span id="pongStatus" class="text-slate-400">Nhấn "Bắt đầu" để chơi (tới 7 điểm)</span>
+              <span class="text-orange-300">Máy: <span id="pongAiScore" class="text-white font-extrabold text-base">0</span></span>
+            </div>
+            <div class="w-full relative rounded-xl overflow-hidden bg-slate-800 border border-slate-700">
+              <canvas id="pongCanvas" class="w-full block" width="760" height="420"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center mt-2">
+              Điều khiển bằng chuột / chạm tay trên bàn, hoặc phím ↑ ↓ / W S.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-5">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Góc Công Cụ — Xây dựng để triển khai nhanh trên Vercel.</span>
+      <span class="font-medium text-slate-400">Quiz Tool · Pingpong Tool</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    // ---------- Utilities ----------
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // ---------- SPA View Routing ----------
+    const views = {
+      home: document.getElementById('view-home'),
+      quiz: document.getElementById('view-quiz'),
+      pingpong: document.getElementById('view-pingpong')
+    };
+    function switchView(name) {
+      if (!views[name]) name = 'home';
+      Object.entries(views).forEach(([k, el]) => {
+        el.classList.toggle('hidden', k !== name);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === name;
+        btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+          (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      });
+      if (name === 'pingpong') resizePongCanvas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = el.dataset.nav;
+        const map = { home: '../', quiz: '../quiz/', pingpong: '../pingpong/' };
+        if (target === 'quiz') return switchView(target);
+        window.location.href = map[target] || '../';
+      });
+    });
+
+    // ---------- QUIZ TOOL ----------
+    const DEFAULT_QUIZ = [
+      {
+        id: 'q1',
+        prompt: 'Trong bóng bàn chuẩn quốc tế, mỗi ván đấu chạm bao nhiêu điểm để thắng (nếu không hòa deuce)?',
+        options: ['7 điểm', '11 điểm', '15 điểm', '21 điểm'],
+        answer: 1,
+        note: 'Hiện nay mỗi ván chạm 11 điểm và cần cách biệt ít nhất 2 điểm.'
+      },
+      {
+        id: 'q2',
+        prompt: 'Nền tảng Vercel thường được dùng để làm gì nhanh nhất?',
+        options: ['Sửa ảnh trực tuyến', 'Triển khai (deploy) web nhanh từ GitHub', 'Soạn thảo văn bản như Word', 'Cài đặt hệ điều hành'],
+        answer: 1,
+        note: 'Vercel kết nối trực tiếp với GitHub và tự động xuất bản trang web mỗi khi bạn cập nhật file.'
+      },
+      {
+        id: 'q3',
+        prompt: 'File HTML mặc định được trình duyệt mở đầu tiên trong một thư mục trang web thường tên là gì?',
+        options: ['start.html', 'main.html', 'index.html', 'page1.html'],
+        answer: 2,
+        note: 'index.html là tên chuẩn để máy chủ web nhận diện trang chính của thư mục.'
+      },
+      {
+        id: 'q4',
+        prompt: 'Trong trò chơi bóng bàn, khi hai bên hoà nhau từ 10–10 trở đi, mỗi người giao bóng bao nhiêu quả liên tiếp?',
+        options: ['1 quả', '2 quả', '3 quả', '5 quả'],
+        answer: 0,
+        note: 'Bình thường đổi giao bóng sau mỗi 2 điểm; từ 10–10 trở đi đổi sau mỗi 1 điểm.'
+      },
+      {
+        id: 'q5',
+        prompt: 'Ngôn ngữ nào quyết định màu sắc, bố cục và khoảng cách trên trang web?',
+        options: ['CSS', 'SQL', 'Python', 'JSON'],
+        answer: 0,
+        note: 'HTML tạo cấu trúc, CSS lo phần giao diện, còn JavaScript xử lý tương tác.'
+      }
+    ];
+
+    let quizData = safeGet('gc_quiz_data', DEFAULT_QUIZ);
+    if (!Array.isArray(quizData) || quizData.length === 0) quizData = [...DEFAULT_QUIZ];
+    let qIdx = 0;
+    let qScore = 0;
+    let qSelected = null;
+
+    const quizTabPlay = document.getElementById('quizTabPlay');
+    const quizTabManage = document.getElementById('quizTabManage');
+    const quizPlayPanel = document.getElementById('quizPlayPanel');
+    const quizManagePanel = document.getElementById('quizManagePanel');
+    const quizProgressBar = document.getElementById('quizProgressBar');
+    const quizPlayBody = document.getElementById('quizPlayBody');
+    const quizCountBadge = document.getElementById('quizCountBadge');
+    const quizList = document.getElementById('quizList');
+
+    function setQuizTab(tab) {
+      const isPlay = tab === 'play';
+      quizPlayPanel.classList.toggle('hidden', !isPlay);
+      quizManagePanel.classList.toggle('hidden', isPlay);
+      quizTabPlay.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (isPlay ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      quizTabManage.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (!isPlay ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      if (isPlay) renderQuizPlay();
+      else renderQuizList();
+    }
+    quizTabPlay.addEventListener('click', () => setQuizTab('play'));
+    quizTabManage.addEventListener('click', () => setQuizTab('manage'));
+
+    function renderQuizPlay() {
+      quizCountBadge.textContent = quizData.length;
+      if (quizData.length === 0) {
+        quizProgressBar.style.width = '0%';
+        quizPlayBody.innerHTML = '<p class="text-center text-slate-500 py-8">Chưa có câu hỏi nào. Hãy chuyển sang tab Quản lý câu hỏi để thêm nhé!</p>';
+        return;
+      }
+      if (qIdx >= quizData.length) {
+        quizProgressBar.style.width = '100%';
+        const pct = Math.round((qScore / quizData.length) * 100);
+        const msg = pct === 100 ? 'Xuất sắc tuyệt đối!' : pct >= 70 ? 'Làm tốt lắm!' : 'Thử lại để đạt điểm cao hơn nhé!';
+        quizPlayBody.innerHTML = `
+          <div class="text-center py-6">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center text-3xl font-extrabold mb-4">
+              ${pct}%
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${msg}</h2>
+            <p class="text-slate-600 mt-2">Bạn trả lời đúng <strong>${qScore}/${quizData.length}</strong> câu.</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <button type="button" id="quizRestartBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+                Chơi lại
+              </button>
+              <button type="button" id="quizGoManageBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold cursor-pointer">
+                Thêm câu hỏi mới
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('quizRestartBtn').addEventListener('click', () => {
+          qIdx = 0; qScore = 0; qSelected = null; renderQuizPlay();
+        });
+        document.getElementById('quizGoManageBtn').addEventListener('click', () => setQuizTab('manage'));
+        return;
+      }
+
+      const item = quizData[qIdx];
+      quizProgressBar.style.width = `${Math.round((qIdx / quizData.length) * 100)}%`;
+      const labels = ['A', 'B', 'C', 'D'];
+      const optionsHtml = item.options.map((opt, i) => {
+        let cls = 'border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+        if (qSelected !== null) {
+          if (i === item.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          else if (i === qSelected) cls = 'border-rose-400 bg-rose-50 text-rose-800';
+          else cls = 'border-slate-200 text-slate-400 opacity-75';
+        }
+        return `
+          <button type="button" data-opt="${i}" ${qSelected !== null ? 'disabled' : ''} class="quiz-opt w-full text-left px-4 py-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls} ${qSelected === null ? 'cursor-pointer' : 'cursor-default'}">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${labels[i]}</span>
+            <span class="text-sm sm:text-[15px] leading-snug">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const feedbackHtml = qSelected !== null ? `
+        <div class="mt-5 p-4 rounded-xl ${qSelected === item.answer ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} text-sm">
+          <div class="font-bold">${qSelected === item.answer ? 'Chính xác!' : 'Chưa đúng rồi!'}</div>
+          ${item.note ? `<p class="mt-1 opacity-90">${escapeHtml(item.note)}</p>` : ''}
+        </div>
+        <div class="mt-5 flex justify-end">
+          <button type="button" id="quizNextBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold transition cursor-pointer">
+            ${qIdx + 1 === quizData.length ? 'Xem kết quả →' : 'Câu tiếp theo →'}
+          </button>
+        </div>
+      ` : '';
+
+      quizPlayBody.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
+          <span>Câu ${qIdx + 1} / ${quizData.length}</span>
+          <span class="text-indigo-600">Điểm: ${qScore}</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5">${escapeHtml(item.prompt)}</h2>
+        <div class="space-y-2.5">${optionsHtml}</div>
+        ${feedbackHtml}
+      `;
+
+      quizPlayBody.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pick = Number(btn.dataset.opt);
+          qSelected = pick;
+          if (pick === item.answer) qScore += 1;
+          renderQuizPlay();
+        });
+      });
+      const nextBtn = document.getElementById('quizNextBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          qIdx += 1; qSelected = null; renderQuizPlay();
+        });
+      }
+    }
+
+    function renderQuizList() {
+      quizCountBadge.textContent = quizData.length;
+      if (quizData.length === 0) {
+        quizList.innerHTML = '<p class="text-sm text-slate-500">Danh sách trống.</p>';
+        return;
+      }
+      const labels = ['A', 'B', 'C', 'D'];
+      quizList.innerHTML = quizData.map((q, idx) => `
+        <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="text-sm">
+            <div class="font-semibold text-slate-900">${idx + 1}. ${escapeHtml(q.prompt)}</div>
+            <div class="text-xs text-slate-500 mt-1">Đáp án đúng: <strong class="text-emerald-700">${labels[q.answer]}. ${escapeHtml(q.options[q.answer])}</strong></div>
+          </div>
+          <button type="button" data-del-id="${q.id}" class="quiz-del shrink-0 text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg cursor-pointer">
+            Xoá
+          </button>
+        </div>
+      `).join('');
+
+      quizList.querySelectorAll('.quiz-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizData = quizData.filter(q => q.id !== btn.dataset.delId);
+          safeSet('gc_quiz_data', quizData);
+          if (qIdx >= quizData.length) qIdx = 0;
+          qSelected = null;
+          renderQuizList();
+          showToast('Đã xoá câu hỏi');
+        });
+      });
+    }
+
+    document.getElementById('quizAddForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const prompt = document.getElementById('qPrompt').value.trim();
+      const options = [
+        document.getElementById('qOpt0').value.trim(),
+        document.getElementById('qOpt1').value.trim(),
+        document.getElementById('qOpt2').value.trim(),
+        document.getElementById('qOpt3').value.trim()
+      ];
+      const answer = Number(document.getElementById('qAnswer').value);
+      const note = document.getElementById('qNote').value.trim();
+      if (!prompt || options.some(o => !o)) return;
+      quizData.push({ id: 'q_' + Date.now(), prompt, options, answer, note });
+      safeSet('gc_quiz_data', quizData);
+      e.target.reset();
+      renderQuizList();
+      showToast('Đã lưu câu hỏi mới');
+    });
+
+    document.getElementById('quizResetDefaultsBtn').addEventListener('click', () => {
+      quizData = [...DEFAULT_QUIZ];
+      safeSet('gc_quiz_data', quizData);
+      qIdx = 0; qScore = 0; qSelected = null;
+      renderQuizList();
+      showToast('Đã khôi phục 5 câu hỏi mẫu');
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // ---------- PINGPONG SCOREBOARD ----------
+    const ppTabScore = document.getElementById('ppTabScore');
+    const ppTabGame = document.getElementById('ppTabGame');
+    const ppScorePanel = document.getElementById('ppScorePanel');
+    const ppGamePanel = document.getElementById('ppGamePanel');
+
+    function setPpTab(tab) {
+      const isScore = tab === 'score';
+      ppScorePanel.classList.toggle('hidden', !isScore);
+      ppGamePanel.classList.toggle('hidden', isScore);
+      ppTabScore.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (isScore ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      ppTabGame.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (!isScore ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      if (!isScore) resizePongCanvas();
+    }
+    ppTabScore.addEventListener('click', () => setPpTab('score'));
+    ppTabGame.addEventListener('click', () => setPpTab('game'));
+
+    let ppState = {
+      a: 0, b: 0, target: 11, stack: [], logged: false
+    };
+    let ppHistory = safeGet('gc_pp_history', []);
+
+    function getWinner() {
+      const { a, b, target } = ppState;
+      if (a >= target && a - b >= 2) return 'A';
+      if (b >= target && b - a >= 2) return 'B';
+      return null;
+    }
+
+    function getServer() {
+      const { a, b, target } = ppState;
+      const total = a + b;
+      if (a >= target - 1 && b >= target - 1) {
+        return total % 2 === 0 ? 'A' : 'B'; // Deuce: alternate every 1 point
+      }
+      return Math.floor(total / 2) % 2 === 0 ? 'A' : 'B';
+    }
+
+    function renderScoreboard() {
+      document.getElementById('ppScoreA').textContent = ppState.a;
+      document.getElementById('ppScoreB').textContent = ppState.b;
+      document.getElementById('ppUndoBtn').disabled = ppState.stack.length === 0;
+
+      const server = getServer();
+      const winner = getWinner();
+      document.getElementById('ppServeA').classList.toggle('hidden', winner || server !== 'A');
+      document.getElementById('ppServeB').classList.toggle('hidden', winner || server !== 'B');
+      document.getElementById('ppCardA').classList.toggle('border-indigo-400', !winner && server === 'A');
+      document.getElementById('ppCardA').classList.toggle('border-slate-200', !!winner || server !== 'A');
+      document.getElementById('ppCardB').classList.toggle('border-orange-400', !winner && server === 'B');
+      document.getElementById('ppCardB').classList.toggle('border-slate-200', !!winner || server !== 'B');
+
+      const banner = document.getElementById('ppBanner');
+      if (winner) {
+        const nameA = document.getElementById('ppNameA').value.trim() || 'Người chơi A';
+        const nameB = document.getElementById('ppNameB').value.trim() || 'Người chơi B';
+        const wName = winner === 'A' ? nameA : nameB;
+        banner.innerHTML = `<span>🏆 ${escapeHtml(wName)} chiến thắng (${ppState.a} – ${ppState.b})!</span>`;
+        banner.classList.remove('hidden');
+        if (!ppState.logged) {
+          ppState.logged = true;
+          ppHistory.unshift({
+            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            nameA, nameB, a: ppState.a, b: ppState.b, winner: wName
+          });
+          ppHistory = ppHistory.slice(0, 8);
+          safeSet('gc_pp_history', ppHistory);
+          renderPpHistory();
+        }
+      } else if (ppState.a >= ppState.target - 1 && ppState.b >= ppState.target - 1) {
+        banner.innerHTML = `<span>⚡ Deuce! Cần cách biệt 2 điểm để thắng (đổi giao bóng mỗi điểm).</span>`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderPpHistory() {
+      const el = document.getElementById('ppHistory');
+      if (ppHistory.length === 0) {
+        el.innerHTML = '<span class="text-slate-400">Chưa có ván nào kết thúc.</span>';
+        return;
+      }
+      el.innerHTML = `<div class="space-y-2">` + ppHistory.map(h => `
+        <div class="flex items-center justify-between text-xs sm:text-sm py-2 px-3 rounded-lg bg-slate-50 border border-slate-100">
+          <span><strong>${escapeHtml(h.nameA)}</strong> ${h.a} – ${h.b} <strong>${escapeHtml(h.nameB)}</strong></span>
+          <span class="text-xs text-slate-500">Thắng: <strong class="text-emerald-700">${escapeHtml(h.winner)}</strong> · ${h.time}</span>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function changeScore(player, delta) {
+      if (delta > 0 && getWinner()) return;
+      if (delta < 0 && ppState[player] <= 0) return;
+      ppState.stack.push({ a: ppState.a, b: ppState.b, logged: ppState.logged });
+      ppState[player] = Math.max(0, ppState[player] + delta);
+      if (delta < 0) ppState.logged = false;
+      renderScoreboard();
+    }
+
+    document.getElementById('ppPlusA').addEventListener('click', () => changeScore('a', 1));
+    document.getElementById('ppMinusA').addEventListener('click', () => changeScore('a', -1));
+    document.getElementById('ppPlusB').addEventListener('click', () => changeScore('b', 1));
+    document.getElementById('ppMinusB').addEventListener('click', () => changeScore('b', -1));
+    document.getElementById('ppUndoBtn').addEventListener('click', () => {
+      const prev = ppState.stack.pop();
+      if (!prev) return;
+      ppState.a = prev.a; ppState.b = prev.b; ppState.logged = prev.logged;
+      renderScoreboard();
+    });
+    document.getElementById('ppResetBtn').addEventListener('click', () => {
+      ppState.a = 0; ppState.b = 0; ppState.stack = []; ppState.logged = false;
+      renderScoreboard();
+      showToast('Đã bắt đầu ván mới');
+    });
+    document.querySelectorAll('.pp-target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ppState.target = Number(btn.dataset.target);
+        ppState.logged = false;
+        document.querySelectorAll('.pp-target-btn').forEach(b => {
+          const active = Number(b.dataset.target) === ppState.target;
+          b.className = 'pp-target-btn px-3 py-1 rounded-lg font-semibold cursor-pointer ' +
+            (active ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+        });
+        renderScoreboard();
+      });
+    });
+    document.getElementById('ppClearHistBtn').addEventListener('click', () => {
+      ppHistory = [];
+      safeSet('gc_pp_history', ppHistory);
+      renderPpHistory();
+      showToast('Đã xoá lịch sử');
+    });
+
+    // ---------- PINGPONG MINI GAME ----------
+    const canvas = document.getElementById('pongCanvas');
+    const ctx = canvas.getContext('2d');
+    const pongStartBtn = document.getElementById('pongStartBtn');
+    const pongMuteBtn = document.getElementById('pongMuteBtn');
+    const pongStatus = document.getElementById('pongStatus');
+    const pongDifficulty = document.getElementById('pongDifficulty');
+
+    let audioCtx = null;
+    let isMuted = false;
+    function beep(freq, dur = 0.06) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    pongMuteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      pongMuteBtn.textContent = isMuted ? '🔇 Đã tắt' : '🔊 Âm thanh';
+    });
+
+    const W = 760, H = 420;
+    const paddleW = 12, paddleH = 82;
+    let pong = {
+      running: false,
+      playerY: H / 2 - paddleH / 2,
+      aiY: H / 2 - paddleH / 2,
+      ballX: W / 2, ballY: H / 2,
+      vx: 5.5, vy: 3.2,
+      pScore: 0, aScore: 0,
+      keys: { up: false, down: false },
+      rafId: null
+    };
+
+    function resizePongCanvas() {
+      canvas.width = W;
+      canvas.height = H;
+      drawPong();
+    }
+
+    function resetBall(dir = 1) {
+      pong.ballX = W / 2;
+      pong.ballY = H / 2;
+      const speed = 5.6;
+      pong.vx = speed * dir;
+      pong.vy = (Math.random() * 4 - 2);
+    }
+
+    function drawPong() {
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(0, 0, W, H);
+
+      // Center dashed line
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 0);
+      ctx.lineTo(W / 2, H);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Player paddle (Indigo)
+      ctx.fillStyle = '#6366F1';
+      ctx.beginPath();
+      ctx.roundRect(18, pong.playerY, paddleW, paddleH, 6);
+      ctx.fill();
+
+      // AI paddle (Coral)
+      ctx.fillStyle = '#F97316';
+      ctx.beginPath();
+      ctx.roundRect(W - 18 - paddleW, pong.aiY, paddleW, paddleH, 6);
+      ctx.fill();
+
+      // Ball
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath();
+      ctx.arc(pong.ballX, pong.ballY, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function stepPong() {
+      if (!pong.running) return;
+      const moveSpeed = 7;
+      if (pong.keys.up) pong.playerY = Math.max(0, pong.playerY - moveSpeed);
+      if (pong.keys.down) pong.playerY = Math.min(H - paddleH, pong.playerY + moveSpeed);
+
+      // AI speed by difficulty
+      const aiDiff = pongDifficulty.value;
+      const aiMax = aiDiff === 'easy' ? 3.2 : aiDiff === 'hard' ? 6.2 : 4.5;
+      const aiCenter = pong.aiY + paddleH / 2;
+      if (aiCenter < pong.ballY - 8) pong.aiY = Math.min(H - paddleH, pong.aiY + aiMax);
+      else if (aiCenter > pong.ballY + 8) pong.aiY = Math.max(0, pong.aiY - aiMax);
+
+      pong.ballX += pong.vx;
+      pong.ballY += pong.vy;
+
+      if (pong.ballY <= 8 || pong.ballY >= H - 8) {
+        pong.vy *= -1;
+        pong.ballY = Math.max(8, Math.min(H - 8, pong.ballY));
+        beep(320, 0.04);
+      }
+
+      // Player collision
+      if (pong.vx < 0 && pong.ballX - 8 <= 18 + paddleW && pong.ballX >= 18 &&
+          pong.ballY >= pong.playerY - 4 && pong.ballY <= pong.playerY + paddleH + 4) {
+        const hit = ((pong.ballY - (pong.playerY + paddleH / 2)) / (paddleH / 2));
+        pong.vx = Math.min(11, Math.abs(pong.vx) * 1.05);
+        pong.vy = hit * 6;
+        pong.ballX = 18 + paddleW + 8;
+        beep(520, 0.05);
+      }
+
+      // AI collision
+      if (pong.vx > 0 && pong.ballX + 8 >= W - 18 - paddleW && pong.ballX <= W - 18 &&
+          pong.ballY >= pong.aiY - 4 && pong.ballY <= pong.aiY + paddleH + 4) {
+        const hit = ((pong.ballY - (pong.aiY + paddleH / 2)) / (paddleH / 2));
+        pong.vx = -Math.min(11, Math.abs(pong.vx) * 1.05);
+        pong.vy = hit * 6;
+        pong.ballX = W - 18 - paddleW - 8;
+        beep(440, 0.05);
+      }
+
+      // Scoring
+      if (pong.ballX < 0) {
+        pong.aScore += 1;
+        document.getElementById('pongAiScore').textContent = pong.aScore;
+        beep(220, 0.14);
+        if (pong.aScore >= 7) return endPong('Máy thắng! Nhấn "Chơi lại" để thử sức.');
+        resetBall(1);
+      } else if (pong.ballX > W) {
+        pong.pScore += 1;
+        document.getElementById('pongPlayerScore').textContent = pong.pScore;
+        beep(740, 0.14);
+        if (pong.pScore >= 7) return endPong('Chúc mừng bạn đã thắng!');
+        resetBall(-1);
+      }
+
+      drawPong();
+      pong.rafId = requestAnimationFrame(stepPong);
+    }
+
+    function endPong(msg) {
+      pong.running = false;
+      if (pong.rafId) cancelAnimationFrame(pong.rafId);
+      pongStatus.textContent = msg;
+      pongStartBtn.textContent = 'Chơi lại';
+      drawPong();
+    }
+
+    pongStartBtn.addEventListener('click', () => {
+      if (pong.rafId) cancelAnimationFrame(pong.rafId);
+      pong.pScore = 0; pong.aScore = 0;
+      document.getElementById('pongPlayerScore').textContent = '0';
+      document.getElementById('pongAiScore').textContent = '0';
+      pong.playerY = H / 2 - paddleH / 2;
+      pong.aiY = H / 2 - paddleH / 2;
+      resetBall(Math.random() > 0.5 ? 1 : -1);
+      pong.running = true;
+      pongStatus.textContent = 'Đang thi đấu… chạm 7 điểm để thắng';
+      pongStartBtn.textContent = 'Chơi lại';
+      pong.rafId = requestAnimationFrame(stepPong);
+    });
+
+    function movePaddleByClientY(clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.height === 0) return;
+      const y = ((clientY - rect.top) / rect.height) * H;
+      pong.playerY = Math.max(0, Math.min(H - paddleH, y - paddleH / 2));
+      if (!pong.running) drawPong();
+    }
+    canvas.addEventListener('mousemove', e => movePaddleByClientY(e.clientY));
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches[0]) movePaddleByClientY(e.touches[0].clientY);
+      e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') pong.keys.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') pong.keys.down = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') pong.keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') pong.keys.down = false;
+    });
+    window.addEventListener('resize', resizePongCanvas);
+
+    // ---------- Init ----------
+    switchView('quiz');
+    renderQuizPlay();
+    renderScoreboard();
+    renderPpHistory();
+    window.onload = resizePongCanvas;
+  </script>
+</body>
+</html>
