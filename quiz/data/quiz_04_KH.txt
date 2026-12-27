@@ -75,14 +75,14 @@ Câu 21: NHIỆT KẾ LÀ DỤNG CỤ ĐỂ LÀM GÌ ?
 Câu 22: ĐẺ ĐO NHIỆT ĐỘ PHÒNG NGƯỜI TA DÙNG LOẠI NHIỆT KẾ NÀO?
 - Nhiệt kế rượu
 Câu 23: NỐI
-- Nhiệt độ nước đang sôi  100oc
-- Nhiệt độ con người khỏe mạnh  37oc
+- Nhiệt độ nước đang sôi  ->  100 độ C
+- Nhiệt độ con người khỏe mạnh  ->  37 độ C
 Câu 24: VẬT NÓNG HƠN VÀ VẬT LANH HƠN CÓ NHIỆT ĐỘ NHƯ THẾ NÀO?
 - Vật nóng hơn có nhiệt độ cao hơn, vật lạnh hơn có nhiệt độ thấp hơn
 Câu 25: TRONG CÁC VẬT:  CÓC NƯỚC NGUỘI, CÓC NƯỚC ẤM, CÓC NƯỚC NÓNG, CÓC NƯỚC ĐÁ, VẬT NÀO CÓ NHIỆT ĐỘ THẤP NHẤT?
 - Cóc nước đá có nhiệt độ thấp nhất
 Câu 26: SỰ HÔ HẤP CỦA CÂY XANH:
-- Khí oxy  thực vật  khí cacbonic
+- Khí oxy  ->  thực vật  ->  khí cacbonic
 Câu 27 :SỰ QUANG HỢP CỦA CÂY XANH:
-- Khí cacbonic  thực vật  khí oxy
+- Khí cacbonic  ->  thực vật  ->  khí oxy
 
