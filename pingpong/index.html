@@ -459,13 +459,16 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Vòng quay ngẫu nhiên (A–B &amp; C–D)</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quay độc lập từng nhóm <strong>A–B</strong>, <strong>C–D</strong> hoặc bấm quay cả hai để chọn cặp đấu tức thì.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quay riêng từng nhóm hoặc quay cả hai. Khi 1 bên hết và bên kia còn <strong>≥ 2 người</strong>, tool tự tách ngẫu nhiên sang (nửa mạnh / nửa yếu) để cặp tạo thành ít chênh điểm nhất.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
                   <input type="checkbox" id="wheelRemoveWinner" class="accent-orange-500 rounded" />
                   Loại người đã trúng
                 </label>
+                <button type="button" id="wheelRebalanceBtn" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 cursor-pointer" title="Bổ sung từ bên còn sang bên hết theo điểm cân bằng">
+                  ⇄ Cân bằng 2 vòng
+                </button>
                 <button type="button" id="wheelResetPoolsBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
                   ↻ Khôi phục
                 </button>
@@ -2059,7 +2062,9 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       ctxW.clearRect(0, 0, size, size);
 
       document.getElementById('wheelCount' + key).textContent = `${w.pool.length} người`;
-      document.getElementById('wheelSpin' + key + 'Btn').disabled = w.pool.length === 0 || w.spinning;
+      const otherKey = key === 'AB' ? 'CD' : 'AB';
+      const canRebalance = w.pool.length === 0 && wheelState[otherKey].pool.length >= 2;
+      document.getElementById('wheelSpin' + key + 'Btn').disabled = w.spinning || (w.pool.length === 0 && !canRebalance);
 
       if (w.pool.length === 0) {
         ctxW.beginPath();
@@ -2177,7 +2182,60 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       requestAnimationFrame(tick);
     }
 
+    function autoRebalanceWheelsIfNeeded(force = false) {
+      const lenAB = wheelState.AB.pool.length;
+      const lenCD = wheelState.CD.pool.length;
+      let emptyKey = null, fullKey = null;
+
+      if (lenAB === 0 && lenCD >= 2) { emptyKey = 'AB'; fullKey = 'CD'; }
+      else if (lenCD === 0 && lenAB >= 2) { emptyKey = 'CD'; fullKey = 'AB'; }
+      else if (force && Math.abs(lenAB - lenCD) >= 2) {
+        // Manual rebalance: combine both remaining pools and split strong half vs weak half
+        const combined = [...wheelState.AB.pool, ...wheelState.CD.pool];
+        const sorted = shuffleArr(combined).sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+        const mid = Math.ceil(sorted.length / 2);
+        const strongHalf = shuffleArr(sorted.slice(0, mid));
+        const weakHalf = shuffleArr(sorted.slice(mid));
+        wheelState.AB.pool = strongHalf;
+        wheelState.CD.pool = weakHalf;
+        drawAllWheels();
+        showToast(`Đã cân bằng lại 2 vòng: A–B (${strongHalf.length} người mạnh hơn), C–D (${weakHalf.length} người)`);
+        return true;
+      }
+
+      if (!emptyKey || !fullKey) return false;
+
+      // Shuffle inside each rank first so equal-rank players are assigned randomly
+      const remaining = shuffleArr(wheelState[fullKey].pool)
+        .sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+
+      // Split into stronger half vs weaker half so any (W1 winner + W2 winner) pair is maximally balanced
+      const splitAt = Math.ceil(remaining.length / 2);
+      const strongHalf = shuffleArr(remaining.slice(0, splitAt));
+      const weakHalf = shuffleArr(remaining.slice(splitAt));
+
+      // Keep strong half on fullKey, send weak half to emptyKey (or vice versa randomly when scores equal)
+      const movedCount = weakHalf.length;
+      wheelState[fullKey].pool = strongHalf;
+      wheelState[emptyKey].pool = weakHalf;
+      wheelState[emptyKey].lastWinner = null;
+      document.getElementById('wheelWinner' + emptyKey).textContent = '';
+
+      const labelFrom = fullKey === 'AB' ? 'A–B' : 'C–D';
+      const labelTo = emptyKey === 'AB' ? 'A–B' : 'C–D';
+      drawAllWheels();
+      showToast(`Bên ${labelTo} đã hết — đã tự bổ sung ${movedCount} người từ ${labelFrom} (chia theo điểm để cặp cân bằng)`);
+      return true;
+    }
+
+    document.getElementById('wheelRebalanceBtn').addEventListener('click', () => {
+      if (wheelState.AB.spinning || wheelState.CD.spinning) return;
+      const did = autoRebalanceWheelsIfNeeded(true);
+      if (!did) showToast('Hai vòng đã cân bằng hoặc không đủ người để chia lại');
+    });
+
     document.getElementById('wheelSpinABBtn').addEventListener('click', () => {
+      autoRebalanceWheelsIfNeeded(false);
       spinWheel('AB', winner => {
         if (!winner) return;
         wheelHistory.unshift(`A–B: ${winner.name} (${winner.rank})`);
@@ -2187,6 +2245,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
     });
 
     document.getElementById('wheelSpinCDBtn').addEventListener('click', () => {
+      autoRebalanceWheelsIfNeeded(false);
       spinWheel('CD', winner => {
         if (!winner) return;
         wheelHistory.unshift(`C–D: ${winner.name} (${winner.rank})`);
@@ -2196,10 +2255,12 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
     });
 
     document.getElementById('wheelSpinBothBtn').addEventListener('click', () => {
+      if (wheelState.AB.spinning || wheelState.CD.spinning) return;
+      autoRebalanceWheelsIfNeeded(false);
       const canAB = wheelState.AB.pool.length > 0 && !wheelState.AB.spinning;
       const canCD = wheelState.CD.pool.length > 0 && !wheelState.CD.spinning;
       if (!canAB && !canCD) {
-        showToast('Hãy nhập tên vào các rank A/B/C/D trước khi quay');
+        showToast('Không còn người chơi trong 2 vòng quay — bấm "Khôi phục" hoặc nhập thêm tên');
         return;
       }
       let resAB = null, resCD = null, doneCount = 0;
@@ -2208,7 +2269,8 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         doneCount++;
         if (doneCount < expected) return;
         if (resAB && resCD) {
-          wheelHistory.unshift(`${resAB.name} (${resAB.rank}) vs ${resCD.name} (${resCD.rank})`);
+          const totalPts = RANK_SCORE[resAB.rank] + RANK_SCORE[resCD.rank];
+          wheelHistory.unshift(`${resAB.name} (${resAB.rank}) + ${resCD.name} (${resCD.rank}) · ${totalPts}đ`);
         } else if (resAB) {
           wheelHistory.unshift(`A–B: ${resAB.name} (${resAB.rank})`);
         } else if (resCD) {
