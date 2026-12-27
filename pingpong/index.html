@@ -369,67 +369,38 @@
 
         <!-- ==================== RANK PAIRING & WHEEL PANEL ==================== -->
         <div id="ppRankPanel" class="space-y-6">
-          <!-- Rank Input Box -->
+          <!-- Rank Input Box (Dynamic A -> F) -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Danh sách người chơi theo Rank (A / B / C / D)</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Nhập tên cách nhau bởi <strong>dấu cách</strong> (ví dụ: <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-700">An Bình Cường</code>). Bỏ tick để tạm khoá (disable) rank đó.</p>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Danh sách người chơi theo Rank</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Mặc định chỉ hiện <strong>Rank A</strong>. Bấm <strong>+ Thêm Rank</strong> để mở thêm (tối đa <strong>A – B – C – D – E – F</strong>). Nhập tên cách nhau bởi <strong>dấu cách</strong>; bỏ tick để tạm khoá rank.</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="ppTotalActiveBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">0 người đang bật</span>
+                <button type="button" id="ppAddRankBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                  + Thêm Rank
+                </button>
                 <button type="button" id="ppClearRanksBtn" class="text-xs font-semibold text-slate-400 hover:text-rose-600 px-2 py-1 rounded cursor-pointer">Xoá hết</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <!-- Rank A -->
-              <div id="rankCardA" class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-3.5 transition">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="rankEnableA" checked class="w-4 h-4 accent-indigo-600 rounded" />
-                    <span class="font-extrabold text-sm text-indigo-700">Rank A</span>
-                  </label>
-                  <span id="rankCountA" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
-                </div>
-                <textarea id="rankInputA" rows="3" placeholder="Ví dụ: Minh Huy Nam" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"></textarea>
-              </div>
+            <!-- Dynamic Rank Cards -->
+            <div id="rankCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
-              <!-- Rank B -->
-              <div id="rankCardB" class="rounded-2xl border-2 border-sky-200 bg-sky-50/30 p-3.5 transition">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="rankEnableB" checked class="w-4 h-4 accent-sky-600 rounded" />
-                    <span class="font-extrabold text-sm text-sky-700">Rank B</span>
-                  </label>
-                  <span id="rankCountB" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">0</span>
+            <!-- Custom Score Strip (shown only when > 2 ranks) -->
+            <div id="rankScorePanel" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-indigo-800">Thiết lập điểm mỗi Rank (dùng để ghép cặp &amp; cân bằng vòng quay)</div>
+                  <div class="text-[11px] text-indigo-700/80">Gợi ý: mỗi rank trên nên hơn rank dưới <strong>0.5</strong> hoặc <strong>1</strong> điểm.</div>
                 </div>
-                <textarea id="rankInputB" rows="3" placeholder="Ví dụ: Tuấn Khoa Long" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"></textarea>
-              </div>
-
-              <!-- Rank C -->
-              <div id="rankCardC" class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 p-3.5 transition">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="rankEnableC" checked class="w-4 h-4 accent-emerald-600 rounded" />
-                    <span class="font-extrabold text-sm text-emerald-700">Rank C</span>
-                  </label>
-                  <span id="rankCountC" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="rankScoreStep1Btn" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700 cursor-pointer">Cách 1đ</button>
+                  <button type="button" id="rankScoreStep05Btn" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700 cursor-pointer">Cách 0.5đ</button>
                 </div>
-                <textarea id="rankInputC" rows="3" placeholder="Ví dụ: Dũng Phong Tài" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"></textarea>
               </div>
-
-              <!-- Rank D -->
-              <div id="rankCardD" class="rounded-2xl border-2 border-orange-200 bg-orange-50/30 p-3.5 transition">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="rankEnableD" checked class="w-4 h-4 accent-orange-500 rounded" />
-                    <span class="font-extrabold text-sm text-orange-600">Rank D</span>
-                  </label>
-                  <span id="rankCountD" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">0</span>
-                </div>
-                <textarea id="rankInputD" rows="3" placeholder="Ví dụ: Đức An Bảo" class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"></textarea>
-              </div>
+              <div id="rankScoreInputs" class="flex flex-wrap gap-2.5"></div>
             </div>
           </div>
 
@@ -482,7 +453,7 @@
               <!-- Wheel A-B -->
               <div class="rounded-2xl border border-indigo-100 bg-indigo-50/25 p-4 flex flex-col items-center gap-3">
                 <div class="w-full flex items-center justify-between">
-                  <span class="text-sm font-extrabold text-indigo-700">Vòng quay A – B</span>
+                  <span id="wheelLabelAB" class="text-sm font-extrabold text-indigo-700">Vòng quay A</span>
                   <span id="wheelCountAB" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 người</span>
                 </div>
                 <div class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
@@ -491,14 +462,14 @@
                 </div>
                 <div id="wheelWinnerAB" class="text-sm font-bold text-slate-700 min-h-[24px] text-center"></div>
                 <button type="button" id="wheelSpinABBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-40">
-                  Quay A – B
+                  Quay nhóm 1
                 </button>
               </div>
 
               <!-- Wheel C-D -->
               <div class="rounded-2xl border border-orange-100 bg-orange-50/25 p-4 flex flex-col items-center gap-3">
                 <div class="w-full flex items-center justify-between">
-                  <span class="text-sm font-extrabold text-orange-600">Vòng quay C – D</span>
+                  <span id="wheelLabelCD" class="text-sm font-extrabold text-orange-600">Vòng quay nhóm 2</span>
                   <span id="wheelCountCD" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">0 người</span>
                 </div>
                 <div class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
@@ -507,7 +478,7 @@
                 </div>
                 <div id="wheelWinnerCD" class="text-sm font-bold text-slate-700 min-h-[24px] text-center"></div>
                 <button type="button" id="wheelSpinCDBtn" class="w-full py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-40">
-                  Quay C – D
+                  Quay nhóm 2
                 </button>
               </div>
             </div>
@@ -1704,27 +1675,58 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
     });
     window.addEventListener('resize', resizePongCanvas);
 
-    // ---------- PINGPONG RANK PAIRING (AD/BC) & RANDOM WHEEL (AB/CD) ----------
-    const RANKS = ['A', 'B', 'C', 'D'];
-    const RANK_STYLES = {
-      A: 'bg-indigo-100 text-indigo-700',
-      B: 'bg-sky-100 text-sky-700',
-      C: 'bg-emerald-100 text-emerald-700',
-      D: 'bg-orange-100 text-orange-700'
+    // ---------- PINGPONG DYNAMIC RANKS (A..F), BALANCED PAIRING & RANDOM WHEEL ----------
+    const ALL_RANKS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const RANK_META = {
+      A: { border: 'border-indigo-200', bg: 'bg-indigo-50/30', text: 'text-indigo-700', badge: 'bg-indigo-100 text-indigo-700', ring: 'focus:ring-indigo-400', accent: 'accent-indigo-600', placeholder: 'Ví dụ: Minh Huy Nam' },
+      B: { border: 'border-sky-200', bg: 'bg-sky-50/30', text: 'text-sky-700', badge: 'bg-sky-100 text-sky-700', ring: 'focus:ring-sky-400', accent: 'accent-sky-600', placeholder: 'Ví dụ: Tuấn Khoa Long' },
+      C: { border: 'border-emerald-200', bg: 'bg-emerald-50/30', text: 'text-emerald-700', badge: 'bg-emerald-100 text-emerald-700', ring: 'focus:ring-emerald-400', accent: 'accent-emerald-600', placeholder: 'Ví dụ: Dũng Phong Tài' },
+      D: { border: 'border-orange-200', bg: 'bg-orange-50/30', text: 'text-orange-600', badge: 'bg-orange-100 text-orange-700', ring: 'focus:ring-orange-400', accent: 'accent-orange-500', placeholder: 'Ví dụ: Đức An Bảo' },
+      E: { border: 'border-purple-200', bg: 'bg-purple-50/30', text: 'text-purple-700', badge: 'bg-purple-100 text-purple-700', ring: 'focus:ring-purple-400', accent: 'accent-purple-600', placeholder: 'Ví dụ: Sơn Hải Lâm' },
+      F: { border: 'border-rose-200', bg: 'bg-rose-50/30', text: 'text-rose-700', badge: 'bg-rose-100 text-rose-700', ring: 'focus:ring-rose-400', accent: 'accent-rose-500', placeholder: 'Ví dụ: Việt Khôi Đạt' }
     };
 
-    const defaultRankState = {
-      A: { enabled: true, text: '' },
-      B: { enabled: true, text: '' },
-      C: { enabled: true, text: '' },
-      D: { enabled: true, text: '' }
-    };
+    const RANK_STYLES = Object.fromEntries(ALL_RANKS.map(r => [r, RANK_META[r].badge]));
 
-    let rankState = safeGet('gc_pp_ranks', defaultRankState);
-    if (!rankState || typeof rankState !== 'object') rankState = JSON.parse(JSON.stringify(defaultRankState));
-    RANKS.forEach(r => {
-      if (!rankState[r]) rankState[r] = { enabled: true, text: '' };
+    function buildDefaultScores(count, step = 1) {
+      const scores = {};
+      for (let i = 0; i < count; i++) {
+        const val = 1 + (count - 1 - i) * step;
+        scores[ALL_RANKS[i]] = Math.round(val * 10) / 10;
+      }
+      return scores;
+    }
+
+    function fmtScore(n) {
+      const v = Math.round(Number(n || 0) * 10) / 10;
+      return Number.isInteger(v) ? String(v) : v.toFixed(1);
+    }
+
+    // Load saved state; default to ONLY Rank A visible
+    let savedRankCfg = safeGet('gc_pp_ranks_v2', null);
+    let rankCount = savedRankCfg && Number.isInteger(savedRankCfg.count)
+      ? Math.max(1, Math.min(ALL_RANKS.length, savedRankCfg.count))
+      : 1;
+
+    let rankState = {};
+    const defaultInitScores = buildDefaultScores(ALL_RANKS.length, 1);
+    ALL_RANKS.forEach(r => {
+      const prev = savedRankCfg && savedRankCfg.ranks && savedRankCfg.ranks[r];
+      rankState[r] = {
+        enabled: prev ? !!prev.enabled : true,
+        text: prev ? String(prev.text || '') : '',
+        score: (prev && Number.isFinite(Number(prev.score))) ? Number(prev.score) : defaultInitScores[r]
+      };
     });
+
+    function getVisibleRanks() {
+      return ALL_RANKS.slice(0, rankCount);
+    }
+
+    function getRankScore(r) {
+      const v = Number(rankState[r] && rankState[r].score);
+      return Number.isFinite(v) ? v : 1;
+    }
 
     function parseNames(text) {
       return String(text || '')
@@ -1743,107 +1745,246 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
     }
 
     function getActivePlayersByRank() {
-      const out = { A: [], B: [], C: [], D: [] };
-      RANKS.forEach(r => {
-        if (rankState[r].enabled) {
-          out[r] = parseNames(rankState[r].text).map(name => ({ name, rank: r }));
-        }
+      const out = {};
+      getVisibleRanks().forEach(r => {
+        out[r] = rankState[r].enabled
+          ? parseNames(rankState[r].text).map(name => ({ name, rank: r }))
+          : [];
       });
       return out;
     }
 
-    function syncRankInputsToUI() {
+    function getWheelRankGroups() {
+      const vis = getVisibleRanks();
+      if (vis.length === 1) return { g1: ['A'], g2: [] };
+      const split = Math.ceil(vis.length / 2);
+      return { g1: vis.slice(0, split), g2: vis.slice(split) };
+    }
+
+    function saveRankConfig() {
+      safeSet('gc_pp_ranks_v2', { count: rankCount, ranks: rankState });
+    }
+
+    function updateRankCountsAndBadges() {
       let total = 0;
-      RANKS.forEach(r => {
-        const cb = document.getElementById('rankEnable' + r);
-        const ta = document.getElementById('rankInput' + r);
-        const card = document.getElementById('rankCard' + r);
+      getVisibleRanks().forEach(r => {
         const badge = document.getElementById('rankCount' + r);
-        cb.checked = !!rankState[r].enabled;
-        ta.value = rankState[r].text || '';
-        ta.disabled = !rankState[r].enabled;
-        card.classList.toggle('opacity-55', !rankState[r].enabled);
-        const count = rankState[r].enabled ? parseNames(rankState[r].text).length : 0;
-        total += count;
-        badge.textContent = rankState[r].enabled ? `${count}` : 'Tắt';
+        const c = rankState[r].enabled ? parseNames(rankState[r].text).length : 0;
+        total += c;
+        if (badge) badge.textContent = rankState[r].enabled ? `${c}` : 'Tắt';
       });
       document.getElementById('ppTotalActiveBadge').textContent = `${total} người đang bật`;
+      const addBtn = document.getElementById('ppAddRankBtn');
+      if (rankCount >= ALL_RANKS.length) {
+        addBtn.disabled = true;
+        addBtn.textContent = 'Đã tối đa (A–F)';
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = `+ Thêm Rank ${ALL_RANKS[rankCount]}`;
+      }
     }
 
-    function saveRankStateAndRefresh(resetWheels = false) {
-      safeSet('gc_pp_ranks', rankState);
-      syncRankInputsToUI();
-      if (resetWheels) resetWheelPools();
-      else drawAllWheels();
+    function renderRankScorePanel() {
+      const panel = document.getElementById('rankScorePanel');
+      const wrap = document.getElementById('rankScoreInputs');
+      const vis = getVisibleRanks();
+      if (vis.length <= 2) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      wrap.innerHTML = vis.map(r => {
+        const m = RANK_META[r];
+        return `
+          <label class="inline-flex items-center gap-1.5 bg-white border ${m.border} rounded-xl px-2.5 py-1.5 shadow-sm">
+            <span class="text-xs font-extrabold px-1.5 py-0.5 rounded ${m.badge}">${r}</span>
+            <input type="number" step="0.5" min="0" data-score-rank="${r}" value="${fmtScore(rankState[r].score)}" class="w-16 text-xs sm:text-sm font-bold text-slate-800 bg-transparent focus:outline-none text-right" />
+            <span class="text-[11px] text-slate-400">đ</span>
+          </label>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-score-rank]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = inp.dataset.scoreRank;
+          const val = parseFloat(inp.value);
+          if (Number.isFinite(val) && val >= 0) {
+            rankState[r].score = Math.round(val * 10) / 10;
+            saveRankConfig();
+          }
+        });
+      });
     }
 
-    RANKS.forEach(r => {
-      const cb = document.getElementById('rankEnable' + r);
-      const ta = document.getElementById('rankInput' + r);
-      cb.addEventListener('change', () => {
-        rankState[r].enabled = cb.checked;
-        saveRankStateAndRefresh(true);
+    function applyScoreStep(step) {
+      const vis = getVisibleRanks();
+      const map = buildDefaultScores(vis.length, step);
+      vis.forEach(r => { rankState[r].score = map[r]; });
+      saveRankConfig();
+      renderRankScorePanel();
+      showToast(`Đã gán điểm các rank cách nhau ${step}đ`);
+    }
+
+    document.getElementById('rankScoreStep1Btn').addEventListener('click', () => applyScoreStep(1));
+    document.getElementById('rankScoreStep05Btn').addEventListener('click', () => applyScoreStep(0.5));
+
+    function renderRankCards() {
+      const grid = document.getElementById('rankCardsGrid');
+      const vis = getVisibleRanks();
+      grid.innerHTML = vis.map((r, idx) => {
+        const m = RANK_META[r];
+        const st = rankState[r];
+        const isLastRemovable = idx === vis.length - 1 && vis.length > 1;
+        return `
+          <div id="rankCard${r}" class="rounded-2xl border-2 ${m.border} ${m.bg} p-3.5 transition ${st.enabled ? '' : 'opacity-55'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" data-enable-rank="${r}" ${st.enabled ? 'checked' : ''} class="w-4 h-4 ${m.accent} rounded" />
+                <span class="font-extrabold text-sm ${m.text}">Rank ${r}</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span id="rankCount${r}" class="text-[11px] font-bold px-2 py-0.5 rounded-full ${m.badge}">${st.enabled ? parseNames(st.text).length : 'Tắt'}</span>
+                ${isLastRemovable ? `<button type="button" data-remove-last-rank="1" title="Xoá Rank ${r}" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-slate-400 text-xs font-bold cursor-pointer">×</button>` : ''}
+              </div>
+            </div>
+            <textarea data-input-rank="${r}" rows="3" placeholder="${m.placeholder}" ${st.enabled ? '' : 'disabled'} class="w-full px-3 py-2 rounded-xl border ${m.border} bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 ${m.ring} disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">${escapeHtml(st.text)}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-enable-rank]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const r = cb.dataset.enableRank;
+          rankState[r].enabled = cb.checked;
+          const card = document.getElementById('rankCard' + r);
+          const ta = grid.querySelector(`[data-input-rank="${r}"]`);
+          if (card) card.classList.toggle('opacity-55', !cb.checked);
+          if (ta) ta.disabled = !cb.checked;
+          saveRankConfig();
+          updateRankCountsAndBadges();
+          resetWheelPools();
+        });
       });
-      ta.addEventListener('input', () => {
-        rankState[r].text = ta.value;
-        saveRankStateAndRefresh(true);
+
+      grid.querySelectorAll('[data-input-rank]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const r = ta.dataset.inputRank;
+          rankState[r].text = ta.value;
+          saveRankConfig();
+          updateRankCountsAndBadges();
+          resetWheelPools();
+        });
       });
+
+      const remBtn = grid.querySelector('[data-remove-last-rank]');
+      if (remBtn) {
+        remBtn.addEventListener('click', () => {
+          if (rankCount <= 1) return;
+          const removed = ALL_RANKS[rankCount - 1];
+          rankCount -= 1;
+          saveRankConfig();
+          renderRankCards();
+          renderRankScorePanel();
+          updateRankCountsAndBadges();
+          resetWheelPools();
+          showToast(`Đã ẩn Rank ${removed}`);
+        });
+      }
+
+      updateRankCountsAndBadges();
+      renderRankScorePanel();
+    }
+
+    document.getElementById('ppAddRankBtn').addEventListener('click', () => {
+      if (rankCount >= ALL_RANKS.length) return;
+      rankCount += 1;
+      // Assign sensible default scores if expanding beyond 2 ranks
+      if (rankCount > 2) {
+        const scores = buildDefaultScores(rankCount, 1);
+        getVisibleRanks().forEach(r => {
+          if (!Number.isFinite(Number(rankState[r].score)) || rankState[r].score === 0) {
+            rankState[r].score = scores[r];
+          }
+        });
+      }
+      saveRankConfig();
+      renderRankCards();
+      resetWheelPools();
+      showToast(`Đã thêm Rank ${ALL_RANKS[rankCount - 1]}`);
     });
 
     document.getElementById('ppClearRanksBtn').addEventListener('click', () => {
-      RANKS.forEach(r => { rankState[r].text = ''; });
-      saveRankStateAndRefresh(true);
+      getVisibleRanks().forEach(r => { rankState[r].text = ''; });
+      saveRankConfig();
+      renderRankCards();
+      resetWheelPools();
       lastPairsData = null;
-      document.getElementById('ppPairsResult').innerHTML = 'Nhập danh sách ở trên rồi bấm <strong>Chia cặp ngẫu nhiên</strong> để tạo cặp.';
-      showToast('Đã xoá danh sách các rank');
+      const resEl = document.getElementById('ppPairsResult');
+      resEl.className = 'rounded-xl bg-slate-50 border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400';
+      resEl.innerHTML = 'Nhập danh sách ở trên rồi bấm <strong>Chia cặp ngẫu nhiên</strong> để tạo cặp.';
+      showToast('Đã xoá tên trong các rank');
     });
 
+    function syncRankInputsToUI() {
+      renderRankCards();
+    }
+
     // ----- Feature 1: Balanced Random Pairing (Extreme Pairing + Swap Optimization) -----
-    const RANK_SCORE = { A: 4, B: 3, C: 2, D: 1 };
     let lastPairsData = null;
 
     function pairSum(pair) {
-      return RANK_SCORE[pair.p1.rank] + RANK_SCORE[pair.p2.rank];
+      return Math.round((getRankScore(pair.p1.rank) + getRankScore(pair.p2.rank)) * 10) / 10;
     }
 
     function classifyPair(p1, p2) {
-      const code = [p1.rank, p2.rank].sort().join('');
-      if (code === 'AD') return 'AD';
-      if (code === 'BC') return 'BC';
-      return code;
+      return [p1.rank, p2.rank].sort().join('');
+    }
+
+    function getIdealPairCodes() {
+      const vis = getVisibleRanks();
+      const set = new Set();
+      let l = 0, r = vis.length - 1;
+      while (l < r) {
+        set.add([vis[l], vis[r]].sort().join(''));
+        l++; r--;
+      }
+      return set;
     }
 
     function evaluatePairing(pairs) {
       if (pairs.length === 0) return { spread: 0, min: 0, max: 0, idealCount: 0, variance: 0 };
+      const idealSet = getIdealPairCodes();
       let min = Infinity, max = -Infinity, sumAll = 0, idealCount = 0;
       const sums = pairs.map(pair => {
         const sc = pairSum(pair);
         if (sc < min) min = sc;
         if (sc > max) max = sc;
         sumAll += sc;
-        const code = classifyPair(pair.p1, pair.p2);
-        if (code === 'AD' || code === 'BC') idealCount++;
+        if (idealSet.has(classifyPair(pair.p1, pair.p2))) idealCount++;
         return sc;
       });
       const mean = sumAll / sums.length;
       const variance = sums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
-      return { spread: max - min, min, max, idealCount, variance };
+      return {
+        spread: Math.round((max - min) * 10) / 10,
+        min: Math.round(min * 10) / 10,
+        max: Math.round(max * 10) / 10,
+        idealCount,
+        variance
+      };
     }
 
     function buildBalancedPairsFromList(evenList) {
-      // Sort descending by rank score (already randomized within each rank)
-      const sorted = [...evenList].sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+      const sorted = [...evenList].sort((a, b) => getRankScore(b.rank) - getRankScore(a.rank));
       const pairs = [];
       let l = 0, r = sorted.length - 1;
       while (l < r) {
         const p1 = sorted[l++];
         const p2 = sorted[r--];
-        pairs.push({ p1, p2, type: classifyPair(p1, p2), sum: RANK_SCORE[p1.rank] + RANK_SCORE[p2.rank] });
+        pairs.push({ p1, p2, type: classifyPair(p1, p2), sum: Math.round((getRankScore(p1.rank) + getRankScore(p2.rank)) * 10) / 10 });
       }
 
-      // Local swap optimization: minimize spread (max - min), then variance, then maximize AD/BC count
-      let improved = true;
-      let guard = 0;
+      let improved = true, guard = 0;
       while (improved && guard < 80) {
         improved = false;
         guard++;
@@ -1857,13 +1998,13 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
             ];
             for (const [n1, n2] of candidates) {
               const oldI = pairs[i], oldJ = pairs[j];
-              pairs[i] = { ...n1, type: classifyPair(n1.p1, n1.p2), sum: RANK_SCORE[n1.p1.rank] + RANK_SCORE[n1.p2.rank] };
-              pairs[j] = { ...n2, type: classifyPair(n2.p1, n2.p2), sum: RANK_SCORE[n2.p1.rank] + RANK_SCORE[n2.p2.rank] };
+              pairs[i] = { ...n1, type: classifyPair(n1.p1, n1.p2), sum: pairSum(n1) };
+              pairs[j] = { ...n2, type: classifyPair(n2.p1, n2.p2), sum: pairSum(n2) };
               const nxt = evaluatePairing(pairs);
               const isBetter =
-                nxt.spread < cur.spread ||
-                (nxt.spread === cur.spread && nxt.variance < cur.variance - 1e-6) ||
-                (nxt.spread === cur.spread && Math.abs(nxt.variance - cur.variance) <= 1e-6 && nxt.idealCount > cur.idealCount);
+                nxt.spread < cur.spread - 1e-6 ||
+                (Math.abs(nxt.spread - cur.spread) <= 1e-6 && nxt.variance < cur.variance - 1e-6) ||
+                (Math.abs(nxt.spread - cur.spread) <= 1e-6 && Math.abs(nxt.variance - cur.variance) <= 1e-6 && nxt.idealCount > cur.idealCount);
               if (isBetter) {
                 improved = true;
                 break;
@@ -1876,17 +2017,15 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         }
       }
 
-      // Order stronger/ideal pairs first (AD, BC first, then by pair sum closeness to 5)
+      const idealSet = getIdealPairCodes();
       pairs.sort((a, b) => {
-        const aIdeal = (a.type === 'AD' || a.type === 'BC') ? 0 : 1;
-        const bIdeal = (b.type === 'AD' || b.type === 'BC') ? 0 : 1;
-        if (aIdeal !== bIdeal) return aIdeal - bIdeal;
-        return Math.abs(a.sum - 5) - Math.abs(b.sum - 5);
+        const ai = idealSet.has(a.type) ? 0 : 1;
+        const bi = idealSet.has(b.type) ? 0 : 1;
+        if (ai !== bi) return ai - bi;
+        return b.sum - a.sum;
       });
-
-      // Normalize display order inside each pair: stronger rank on left
       pairs.forEach(pair => {
-        if (RANK_SCORE[pair.p2.rank] > RANK_SCORE[pair.p1.rank]) {
+        if (getRankScore(pair.p2.rank) > getRankScore(pair.p1.rank)) {
           [pair.p1, pair.p2] = [pair.p2, pair.p1];
         }
       });
@@ -1902,10 +2041,12 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         return;
       }
 
+      const idealSet = getIdealPairCodes();
       const tagBadge = pair => {
-        if (pair.type === 'AD') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Cân bằng A–D</span>';
-        if (pair.type === 'BC') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Cân bằng B–C</span>';
-        const label = pair.type.length === 2 ? `${pair.type[0]}–${pair.type[1]}` : 'Ghép thêm';
+        const label = pair.type.length === 2 ? `${pair.type[0]}–${pair.type[1]}` : pair.type;
+        if (idealSet.has(pair.type) && pair.p1.rank !== pair.p2.rank) {
+          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Cân bằng ${label}</span>`;
+        }
         return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Cặp ${label}</span>`;
       };
 
@@ -1918,15 +2059,15 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
 
       const summaryBar = lastPairsData.pairs.length > 0 ? `
         <div class="col-span-full rounded-xl border ${spreadCls} px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-          <span>Đã chia <strong>${lastPairsData.pairs.length} cặp</strong> (${m.idealCount} cặp lý tưởng A–D / B–C)</span>
-          <span>Điểm các cặp: <strong>${m.min === m.max ? m.min : m.min + ' – ' + m.max}</strong> · Độ chênh tối đa: <strong>${m.spread}</strong></span>
+          <span>Đã chia <strong>${lastPairsData.pairs.length} cặp</strong></span>
+          <span>Điểm các cặp: <strong>${m.min === m.max ? fmtScore(m.min) : fmtScore(m.min) + ' – ' + fmtScore(m.max)}</strong> · Độ chênh tối đa: <strong>${fmtScore(m.spread)}</strong></span>
         </div>
       ` : '';
 
       const cards = lastPairsData.pairs.map((pair, idx) => `
         <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-400">CẶP ${idx + 1} · <span class="text-slate-600">${pair.sum}đ</span></span>
+            <span class="text-xs font-extrabold text-slate-400">CẶP ${idx + 1} · <span class="text-slate-600">${fmtScore(pair.sum)}đ</span></span>
             ${tagBadge(pair)}
           </div>
           <div class="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
@@ -1959,13 +2100,8 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
 
     function makeRandomPairs() {
       const byRank = getActivePlayersByRank();
-      // Shuffle inside each rank so repeated clicks produce fresh fair draws
-      const pool = [
-        ...shuffleArr(byRank.A),
-        ...shuffleArr(byRank.B),
-        ...shuffleArr(byRank.C),
-        ...shuffleArr(byRank.D)
-      ];
+      const pool = [];
+      getVisibleRanks().forEach(r => pool.push(...shuffleArr(byRank[r] || [])));
 
       if (pool.length < 2) {
         lastPairsData = { pairs: [], leftover: pool[0] || null, metrics: { spread: 0, min: 0, max: 0, idealCount: 0 } };
@@ -1973,19 +2109,16 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         return;
       }
 
-      let bestResult = null;
-      let bestLeftover = null;
-
+      let bestResult = null, bestLeftover = null;
       if (pool.length % 2 === 1) {
-        // Test each candidate reserve player (shuffled order breaks ties randomly)
         const order = shuffleArr(pool.map((_, i) => i));
         for (const skipIdx of order) {
           const evenList = pool.filter((_, i) => i !== skipIdx);
           const candidate = buildBalancedPairsFromList(evenList);
           if (!bestResult ||
-              candidate.metrics.spread < bestResult.metrics.spread ||
-              (candidate.metrics.spread === bestResult.metrics.spread && candidate.metrics.variance < bestResult.metrics.variance - 1e-6) ||
-              (candidate.metrics.spread === bestResult.metrics.spread && Math.abs(candidate.metrics.variance - bestResult.metrics.variance) <= 1e-6 && candidate.metrics.idealCount > bestResult.metrics.idealCount)) {
+              candidate.metrics.spread < bestResult.metrics.spread - 1e-6 ||
+              (Math.abs(candidate.metrics.spread - bestResult.metrics.spread) <= 1e-6 && candidate.metrics.variance < bestResult.metrics.variance - 1e-6) ||
+              (Math.abs(candidate.metrics.spread - bestResult.metrics.spread) <= 1e-6 && Math.abs(candidate.metrics.variance - bestResult.metrics.variance) <= 1e-6 && candidate.metrics.idealCount > bestResult.metrics.idealCount)) {
             bestResult = candidate;
             bestLeftover = pool[skipIdx];
           }
@@ -1996,7 +2129,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
 
       lastPairsData = { pairs: bestResult.pairs, leftover: bestLeftover, metrics: bestResult.metrics };
       renderPairs();
-      showToast(`Đã chia ${bestResult.pairs.length} cặp (độ chênh tối đa: ${bestResult.metrics.spread}đ)`);
+      showToast(`Đã chia ${bestResult.pairs.length} cặp (chênh tối đa: ${fmtScore(bestResult.metrics.spread)}đ)`);
     }
 
     document.getElementById('ppMakePairsBtn').addEventListener('click', makeRandomPairs);
@@ -2007,10 +2140,9 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         return;
       }
       const m = lastPairsData.metrics;
-      const lines = [`Kết quả chia cặp (chênh tối đa: ${m.spread}đ, điểm: ${m.min === m.max ? m.min : m.min + '–' + m.max})`];
+      const lines = [`Kết quả chia cặp (chênh tối đa: ${fmtScore(m.spread)}đ, điểm: ${m.min === m.max ? fmtScore(m.min) : fmtScore(m.min) + '–' + fmtScore(m.max)})`];
       lastPairsData.pairs.forEach((p, i) => {
-        const lbl = p.type === 'AD' || p.type === 'BC' ? `Ưu tiên ${p.type[0]}-${p.type[1]}` : `${p.type[0]}-${p.type[1]}`;
-        lines.push(`Cặp ${i + 1} (${lbl} · ${p.sum}đ): ${p.p1.name} [${p.p1.rank}] - ${p.p2.name} [${p.p2.rank}]`);
+        lines.push(`Cặp ${i + 1} (${p.type[0]}-${p.type[1]} · ${fmtScore(p.sum)}đ): ${p.p1.name} [${p.p1.rank}] - ${p.p2.name} [${p.p2.rank}]`);
       });
       if (lastPairsData.leftover) {
         lines.push(`Dự bị: ${lastPairsData.leftover.name} [${lastPairsData.leftover.rank}]`);
@@ -2034,7 +2166,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       document.body.removeChild(ta);
     }
 
-    // ----- Feature 2: Dual Spinning Wheels (A-B and C-D) -----
+    // ----- Feature 2: Dual Spinning Wheels (Auto-split upper/lower ranks + rebalance) -----
     const WHEEL_COLORS = ['#4F46E5', '#0EA5E9', '#10B981', '#F97316', '#8B5CF6', '#EC4899', '#14B8A6', '#F59E0B'];
     const wheelRemoveWinner = document.getElementById('wheelRemoveWinner');
     const wheelState = {
@@ -2045,10 +2177,16 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
 
     function resetWheelPools() {
       const byRank = getActivePlayersByRank();
-      wheelState.AB.pool = [...byRank.A, ...byRank.B];
-      wheelState.CD.pool = [...byRank.C, ...byRank.D];
+      const { g1, g2 } = getWheelRankGroups();
+      wheelState.AB.pool = g1.flatMap(r => byRank[r] || []);
+      wheelState.CD.pool = g2.flatMap(r => byRank[r] || []);
       wheelState.AB.lastWinner = null;
       wheelState.CD.lastWinner = null;
+
+      const lbl1 = g1.length ? `Vòng quay ${g1.join('–')}` : 'Vòng quay nhóm 1';
+      const lbl2 = g2.length ? `Vòng quay ${g2.join('–')}` : 'Vòng quay nhóm 2';
+      document.getElementById('wheelLabelAB').textContent = lbl1;
+      document.getElementById('wheelLabelCD').textContent = lbl2;
       document.getElementById('wheelWinnerAB').textContent = '';
       document.getElementById('wheelWinnerCD').textContent = '';
       drawAllWheels();
@@ -2096,7 +2234,6 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         ctxW.strokeStyle = '#FFFFFF';
         ctxW.stroke();
 
-        // Text label
         ctxW.save();
         ctxW.translate(cx, cy);
         ctxW.rotate(start + slice / 2);
@@ -2110,7 +2247,6 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         ctxW.restore();
       });
 
-      // Center hub
       ctxW.beginPath();
       ctxW.arc(cx, cy, 18, 0, Math.PI * 2);
       ctxW.fillStyle = '#0F172A';
@@ -2154,7 +2290,6 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
 
       function tick(now) {
         const t = Math.min(1, (now - startTime) / duration);
-        // Ease out cubic
         const eased = 1 - Math.pow(1 - t, 3);
         w.angle = startAngle + (finalAngle - startAngle) * eased;
         drawWheel(key);
@@ -2162,7 +2297,6 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
           requestAnimationFrame(tick);
         } else {
           w.spinning = false;
-          // Top pointer is at -PI/2 (270 deg)
           const slice = (Math.PI * 2) / w.pool.length;
           const pointerAngle = (-Math.PI / 2 - w.angle) % (Math.PI * 2);
           const norm = pointerAngle < 0 ? pointerAngle + Math.PI * 2 : pointerAngle;
@@ -2190,41 +2324,31 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       if (lenAB === 0 && lenCD >= 2) { emptyKey = 'AB'; fullKey = 'CD'; }
       else if (lenCD === 0 && lenAB >= 2) { emptyKey = 'CD'; fullKey = 'AB'; }
       else if (force && Math.abs(lenAB - lenCD) >= 2) {
-        // Manual rebalance: combine both remaining pools and split strong half vs weak half
         const combined = [...wheelState.AB.pool, ...wheelState.CD.pool];
-        const sorted = shuffleArr(combined).sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+        const sorted = shuffleArr(combined).sort((a, b) => getRankScore(b.rank) - getRankScore(a.rank));
         const mid = Math.ceil(sorted.length / 2);
-        const strongHalf = shuffleArr(sorted.slice(0, mid));
-        const weakHalf = shuffleArr(sorted.slice(mid));
-        wheelState.AB.pool = strongHalf;
-        wheelState.CD.pool = weakHalf;
+        wheelState.AB.pool = shuffleArr(sorted.slice(0, mid));
+        wheelState.CD.pool = shuffleArr(sorted.slice(mid));
         drawAllWheels();
-        showToast(`Đã cân bằng lại 2 vòng: A–B (${strongHalf.length} người mạnh hơn), C–D (${weakHalf.length} người)`);
+        showToast(`Đã cân bằng lại 2 vòng: Nhóm 1 (${mid} người mạnh hơn), Nhóm 2 (${sorted.length - mid} người)`);
         return true;
       }
 
       if (!emptyKey || !fullKey) return false;
 
-      // Shuffle inside each rank first so equal-rank players are assigned randomly
       const remaining = shuffleArr(wheelState[fullKey].pool)
-        .sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
-
-      // Split into stronger half vs weaker half so any (W1 winner + W2 winner) pair is maximally balanced
+        .sort((a, b) => getRankScore(b.rank) - getRankScore(a.rank));
       const splitAt = Math.ceil(remaining.length / 2);
       const strongHalf = shuffleArr(remaining.slice(0, splitAt));
       const weakHalf = shuffleArr(remaining.slice(splitAt));
 
-      // Keep strong half on fullKey, send weak half to emptyKey (or vice versa randomly when scores equal)
-      const movedCount = weakHalf.length;
       wheelState[fullKey].pool = strongHalf;
       wheelState[emptyKey].pool = weakHalf;
       wheelState[emptyKey].lastWinner = null;
       document.getElementById('wheelWinner' + emptyKey).textContent = '';
 
-      const labelFrom = fullKey === 'AB' ? 'A–B' : 'C–D';
-      const labelTo = emptyKey === 'AB' ? 'A–B' : 'C–D';
       drawAllWheels();
-      showToast(`Bên ${labelTo} đã hết — đã tự bổ sung ${movedCount} người từ ${labelFrom} (chia theo điểm để cặp cân bằng)`);
+      showToast(`Một bên đã hết — đã tự bổ sung ${weakHalf.length} người sang theo điểm cân bằng`);
       return true;
     }
 
@@ -2238,7 +2362,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       autoRebalanceWheelsIfNeeded(false);
       spinWheel('AB', winner => {
         if (!winner) return;
-        wheelHistory.unshift(`A–B: ${winner.name} (${winner.rank})`);
+        wheelHistory.unshift(`Nhóm 1: ${winner.name} (${winner.rank})`);
         wheelHistory = wheelHistory.slice(0, 16);
         renderWheelHistory();
       });
@@ -2248,7 +2372,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       autoRebalanceWheelsIfNeeded(false);
       spinWheel('CD', winner => {
         if (!winner) return;
-        wheelHistory.unshift(`C–D: ${winner.name} (${winner.rank})`);
+        wheelHistory.unshift(`Nhóm 2: ${winner.name} (${winner.rank})`);
         wheelHistory = wheelHistory.slice(0, 16);
         renderWheelHistory();
       });
@@ -2269,12 +2393,12 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
         doneCount++;
         if (doneCount < expected) return;
         if (resAB && resCD) {
-          const totalPts = RANK_SCORE[resAB.rank] + RANK_SCORE[resCD.rank];
-          wheelHistory.unshift(`${resAB.name} (${resAB.rank}) + ${resCD.name} (${resCD.rank}) · ${totalPts}đ`);
+          const totalPts = Math.round((getRankScore(resAB.rank) + getRankScore(resCD.rank)) * 10) / 10;
+          wheelHistory.unshift(`${resAB.name} (${resAB.rank}) + ${resCD.name} (${resCD.rank}) · ${fmtScore(totalPts)}đ`);
         } else if (resAB) {
-          wheelHistory.unshift(`A–B: ${resAB.name} (${resAB.rank})`);
+          wheelHistory.unshift(`Nhóm 1: ${resAB.name} (${resAB.rank})`);
         } else if (resCD) {
-          wheelHistory.unshift(`C–D: ${resCD.name} (${resCD.rank})`);
+          wheelHistory.unshift(`Nhóm 2: ${resCD.name} (${resCD.rank})`);
         }
         wheelHistory = wheelHistory.slice(0, 16);
         renderWheelHistory();
