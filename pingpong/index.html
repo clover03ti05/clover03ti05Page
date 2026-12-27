@@ -361,8 +361,8 @@
             <button type="button" id="ppTabScore" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
               Bảng điểm
             </button>
-            <button type="button" id="ppTabGame" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-              Chơi mini game
+            <button type="button" id="ppTabGame" disabled title="Chức năng mini game đang tạm tắt" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 bg-transparent cursor-not-allowed opacity-60">
+              Chơi mini game (tạm tắt)
             </button>
           </div>
         </div>
@@ -1346,20 +1346,19 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
     const ppGamePanel = document.getElementById('ppGamePanel');
 
     function setPpTab(tab) {
+      if (tab === 'game') tab = 'rank';
       ppRankPanel.classList.toggle('hidden', tab !== 'rank');
       ppScorePanel.classList.toggle('hidden', tab !== 'score');
-      ppGamePanel.classList.toggle('hidden', tab !== 'game');
+      ppGamePanel.classList.add('hidden');
       const cls = active => 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
         (active ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900');
       ppTabRank.className = cls(tab === 'rank');
       ppTabScore.className = cls(tab === 'score');
-      ppTabGame.className = cls(tab === 'game');
-      if (tab === 'game') resizePongCanvas();
       if (tab === 'rank') { drawAllWheels(); }
     }
     ppTabRank.addEventListener('click', () => setPpTab('rank'));
     ppTabScore.addEventListener('click', () => setPpTab('score'));
-    ppTabGame.addEventListener('click', () => setPpTab('game'));
+    // Mini game temporarily disabled
 
     let ppState = {
       a: 0, b: 0, target: 11, stack: [], logged: false
@@ -1788,7 +1787,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       const panel = document.getElementById('rankScorePanel');
       const wrap = document.getElementById('rankScoreInputs');
       const vis = getVisibleRanks();
-      if (vis.length <= 2) {
+      if (vis.length < 2) {
         panel.classList.add('hidden');
         return;
       }
@@ -1899,7 +1898,7 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       if (rankCount >= ALL_RANKS.length) return;
       rankCount += 1;
       // Assign sensible default scores if expanding beyond 2 ranks
-      if (rankCount > 2) {
+      if (rankCount >= 2) {
         const scores = buildDefaultScores(rankCount, 1);
         getVisibleRanks().forEach(r => {
           if (!Number.isFinite(Number(rankState[r].score)) || rankState[r].score === 0) {
