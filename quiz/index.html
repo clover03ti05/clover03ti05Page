@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz Tool — Góc Công Cụ</title>
+  <title>Quiz Tool — Góc Clover</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,11 +54,14 @@
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group cursor-pointer">
-        <span class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm group-hover:bg-indigo-600 transition">
-          GC
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm group-hover:from-emerald-600 group-hover:to-teal-700 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 10.6c-1.1-2.5-3.9-3.6-5.7-1.9-1.7 1.6-1.1 4.5 1.4 5.3-2.5.8-3.1 3.7-1.4 5.3 1.8 1.7 4.6.6 5.7-1.9 1.1 2.5 3.9 3.6 5.7 1.9 1.7-1.6 1.1-4.5-1.4-5.3 2.5-.8 3.1-3.7 1.4-5.3-1.8-1.7-4.6-.6-5.7 1.9z"/>
+            <path d="M12 14.5c0 2.5-.6 4.8-1.6 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
         </span>
         <div class="leading-tight">
-          <div class="font-bold text-slate-900 text-sm sm:text-base">Góc Công Cụ</div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base">Góc Clover</div>
           <div class="text-[11px] text-slate-500 hidden sm:block">Thử nghiệm &amp; Ý tưởng cá nhân</div>
         </div>
       </button>
@@ -219,6 +222,22 @@
           </div>
         </div>
 
+        <!-- Server Topics Combo Box (always visible above both tabs) -->
+        <div class="mb-5 bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+            <label for="quizTopicSelect" class="text-xs sm:text-sm font-bold text-indigo-700 shrink-0">📚 Chọn chủ đề (data/):</label>
+            <select id="quizTopicSelect" class="flex-1 min-w-[200px] max-w-md px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">-- Đang tải danh sách từ data/topics.json... --</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quizTopicStatus" class="text-[11px] font-medium text-slate-500"></span>
+            <button type="button" id="quizTopicReloadBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+              ↻ Tải lại
+            </button>
+          </div>
+        </div>
+
         <!-- Upload / Input Panel -->
         <div id="quizUploadPanel" class="hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
@@ -277,22 +296,6 @@
 
         <!-- Match & Grade Panel -->
         <div id="quizMatchPanel" class="space-y-5">
-          <!-- Server Topics Combo Box (reads ./data/topics.json) -->
-          <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
-              <label for="quizTopicSelect" class="text-xs sm:text-sm font-bold text-indigo-700 shrink-0">📚 Chọn chủ đề (data/):</label>
-              <select id="quizTopicSelect" class="flex-1 min-w-[200px] max-w-md px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">-- Đang tải danh sách từ data/topics.json... --</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="quizTopicStatus" class="text-[11px] font-medium text-slate-500"></span>
-              <button type="button" id="quizTopicReloadBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
-                ↻ Tải lại
-              </button>
-            </div>
-          </div>
-
           <!-- Controls bar -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
@@ -475,7 +478,7 @@
 
   <footer class="border-t border-slate-200 bg-white py-5">
     <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Góc Công Cụ — Xây dựng để triển khai nhanh trên Vercel.</span>
+      <span>Góc Clover — Xây dựng để triển khai nhanh trên Vercel.</span>
       <span class="font-medium text-slate-400">Quiz Tool · Pingpong Tool</span>
     </div>
   </footer>
@@ -1626,8 +1629,15 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       quizTopicStatus.textContent = '';
       quizTopicSelect.innerHTML = '<option value="">-- Đang tải danh sách... --</option>';
       try {
-        const res = await fetch('./data/topics.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const candidates = ['/quiz/data/topics.json', './data/topics.json'];
+        let res = null;
+        for (const url of candidates) {
+          try {
+            const r = await fetch(url, { cache: 'no-store' });
+            if (r.ok) { res = r; break; }
+          } catch (_) {}
+        }
+        if (!res) throw new Error('Not found');
         const data = await res.json();
         serverTopics = Array.isArray(data) ? data : (Array.isArray(data.topics) ? data.topics : []);
         if (serverTopics.length === 0) {
@@ -1659,9 +1669,17 @@ Câu 2: TRONG CÁC CHẤT: CÁT, GỖ, GẠO, ĐƯỜNG, CHẤT NÀO CÓ THỂ H
       }
       quizTopicStatus.textContent = 'Đang tải ' + file + '...';
       try {
-        const path = file.startsWith('./') || file.startsWith('/') ? file : './data/' + file;
-        const res = await fetch(path, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const candidates = (file.startsWith('./') || file.startsWith('/'))
+          ? [file]
+          : ['/quiz/data/' + file, './data/' + file];
+        let res = null;
+        for (const url of candidates) {
+          try {
+            const r = await fetch(url, { cache: 'no-store' });
+            if (r.ok) { res = r; break; }
+          } catch (_) {}
+        }
+        if (!res) throw new Error('Not found');
         const text = await res.text();
         const parsed = parseQuizText(text);
         if (parsed.length === 0) {
