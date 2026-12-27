@@ -127,7 +127,7 @@
               </div>
               <h3 class="text-lg font-bold text-slate-900">Quiz Tool</h3>
               <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                Làm trắc nghiệm nhanh, xem giải thích tức thì và tự thêm hoặc xoá câu hỏi của riêng bạn.
+                Tải lên file text câu hỏi–đáp án, tự động trộn ngẫu nhiên để bạn sắp xếp lại và chấm điểm đúng/sai.
               </p>
             </div>
             <button type="button" data-nav="quiz" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold transition cursor-pointer">
@@ -202,73 +202,99 @@
 
     <!-- ==================== VIEW: QUIZ TOOL ==================== -->
     <section id="view-quiz" class="view-panel hidden">
-      <div class="max-w-3xl mx-auto px-4 py-8 sm:py-10">
+      <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <button type="button" data-nav="home" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">← Quay lại Trang chủ</button>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Quiz Tool</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Quiz Tool — Ghép câu hỏi &amp; đáp án</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Tải file text lên, tool sẽ trộn ngẫu nhiên cả câu hỏi lẫn câu trả lời để bạn sắp xếp lại và chấm điểm.</p>
           </div>
           <div class="flex bg-slate-200/80 p-1 rounded-xl">
-            <button type="button" id="quizTabPlay" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
-              Làm bài
+            <button type="button" id="quizTabMatch" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+              Sắp xếp &amp; Chấm (<span id="quizCountBadge">0</span>)
             </button>
-            <button type="button" id="quizTabManage" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-              Quản lý câu hỏi (<span id="quizCountBadge">0</span>)
+            <button type="button" id="quizTabUpload" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Tải file text
             </button>
           </div>
         </div>
 
-        <!-- Quiz Play Panel -->
-        <div id="quizPlayPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="h-1.5 bg-slate-100">
-            <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <div id="quizPlayBody" class="p-6 sm:p-8"></div>
-        </div>
-
-        <!-- Quiz Manage Panel -->
-        <div id="quizManagePanel" class="hidden space-y-6">
-          <form id="quizAddForm" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-bold text-slate-900">Thêm câu hỏi mới</h2>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" for="qPrompt">Nội dung câu hỏi</label>
-              <input id="qPrompt" type="text" required placeholder="Ví dụ: Hành tinh nào gần Mặt Trời nhất?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="qOpt0" type="text" required placeholder="Đáp án A" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <input id="qOpt1" type="text" required placeholder="Đáp án B" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <input id="qOpt2" type="text" required placeholder="Đáp án C" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <input id="qOpt3" type="text" required placeholder="Đáp án D" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Upload / Input Panel -->
+        <div id="quizUploadPanel" class="hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1" for="qAnswer">Đáp án đúng</label>
-                <select id="qAnswer" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="0">A</option>
-                  <option value="1">B</option>
-                  <option value="2">C</option>
-                  <option value="3">D</option>
-                </select>
+                <h2 class="text-base font-bold text-slate-900">1. Tải lên file text (.txt)</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                  Hỗ trợ mỗi dòng dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Câu hỏi | Đáp án</code> (hoặc dấu <code class="px-1 py-0.5 rounded bg-slate-100">::</code>, Tab), hay dạng hai dòng <code class="px-1 py-0.5 rounded bg-slate-100">Q:</code> / <code class="px-1 py-0.5 rounded bg-slate-100">A:</code>.
+                </p>
               </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1" for="qNote">Giải thích ngắn (tuỳ chọn)</label>
-                <input id="qNote" type="text" placeholder="Hiện ra sau khi chọn đáp án" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button type="button" id="quizResetDefaultsBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
-                Khôi phục câu hỏi mẫu
-              </button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
-                + Lưu câu hỏi
+              <button type="button" id="quizDownloadSampleBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                ⬇ Tải file mẫu (.txt)
               </button>
             </div>
-          </form>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 class="text-base font-bold text-slate-900 mb-4">Bộ câu hỏi hiện tại</h2>
-            <div id="quizList" class="space-y-3"></div>
+            <label for="quizFileInput" id="quizDropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 rounded-2xl p-8 text-center transition cursor-pointer">
+              <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-3">📄</div>
+              <div class="text-sm font-bold text-slate-800">Nhấn để chọn file .txt hoặc kéo thả vào đây</div>
+              <div id="quizFileName" class="text-xs text-slate-500 mt-1">Chưa chọn file nào — đang dùng bộ câu hỏi mẫu.</div>
+              <input id="quizFileInput" type="file" accept=".txt,.csv,text/plain" class="hidden" />
+            </label>
+
+            <div class="space-y-2">
+              <label for="quizPasteArea" class="block text-sm font-bold text-slate-900">2. Hoặc dán / sửa trực tiếp danh sách câu hỏi &amp; đáp án</label>
+              <textarea id="quizPasteArea" rows="6" placeholder="Ví dụ:
+Thủ đô của Việt Nam là gì? | Hà Nội
+Hành tinh đỏ trong Hệ Mặt Trời? | Sao Hỏa" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div id="quizUploadError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button type="button" id="quizLoadSampleBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                Khôi phục 5 cặp câu hỏi mẫu
+              </button>
+              <button type="button" id="quizApplyTextBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                Áp dụng &amp; trộn ngẫu nhiên →
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- Match & Grade Panel -->
+        <div id="quizMatchPanel" class="space-y-5">
+          <!-- Controls bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
+              <span class="font-semibold text-slate-800" id="quizSourceLabel">Nguồn: Bộ mẫu (5 câu)</span>
+              <span class="hidden sm:inline text-slate-300">|</span>
+              <span class="text-xs text-slate-500">Kéo thả, bấm <strong>↑ / ↓</strong>, hoặc chạm 2 ô đáp án để đổi chỗ.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="quizQuickShuffleBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                🔀 Trộn lại
+              </button>
+              <button type="button" id="quizClearGradeBtn" class="hidden px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                Sửa tiếp
+              </button>
+              <button type="button" id="quizGradeBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                ✓ Chấm điểm
+              </button>
+            </div>
+          </div>
+
+          <!-- Grade Result Banner -->
+          <div id="quizGradeBanner" class="hidden rounded-2xl p-4 sm:p-5 border text-sm flex flex-wrap items-center justify-between gap-3"></div>
+
+          <!-- Column Headers -->
+          <div class="hidden md:grid md:grid-cols-12 gap-3 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="col-span-5">Câu hỏi (đã trộn)</div>
+            <div class="col-span-1 text-center">Ghép</div>
+            <div class="col-span-6">Câu trả lời (sắp xếp lại cho đúng hàng)</div>
+          </div>
+
+          <!-- Rows Container -->
+          <div id="quizMatchRows" class="space-y-3"></div>
         </div>
       </div>
     </section>
@@ -449,221 +475,356 @@
       });
     });
 
-    // ---------- QUIZ TOOL ----------
-    const DEFAULT_QUIZ = [
-      {
-        id: 'q1',
-        prompt: 'Trong bóng bàn chuẩn quốc tế, mỗi ván đấu chạm bao nhiêu điểm để thắng (nếu không hòa deuce)?',
-        options: ['7 điểm', '11 điểm', '15 điểm', '21 điểm'],
-        answer: 1,
-        note: 'Hiện nay mỗi ván chạm 11 điểm và cần cách biệt ít nhất 2 điểm.'
-      },
-      {
-        id: 'q2',
-        prompt: 'Nền tảng Vercel thường được dùng để làm gì nhanh nhất?',
-        options: ['Sửa ảnh trực tuyến', 'Triển khai (deploy) web nhanh từ GitHub', 'Soạn thảo văn bản như Word', 'Cài đặt hệ điều hành'],
-        answer: 1,
-        note: 'Vercel kết nối trực tiếp với GitHub và tự động xuất bản trang web mỗi khi bạn cập nhật file.'
-      },
-      {
-        id: 'q3',
-        prompt: 'File HTML mặc định được trình duyệt mở đầu tiên trong một thư mục trang web thường tên là gì?',
-        options: ['start.html', 'main.html', 'index.html', 'page1.html'],
-        answer: 2,
-        note: 'index.html là tên chuẩn để máy chủ web nhận diện trang chính của thư mục.'
-      },
-      {
-        id: 'q4',
-        prompt: 'Trong trò chơi bóng bàn, khi hai bên hoà nhau từ 10–10 trở đi, mỗi người giao bóng bao nhiêu quả liên tiếp?',
-        options: ['1 quả', '2 quả', '3 quả', '5 quả'],
-        answer: 0,
-        note: 'Bình thường đổi giao bóng sau mỗi 2 điểm; từ 10–10 trở đi đổi sau mỗi 1 điểm.'
-      },
-      {
-        id: 'q5',
-        prompt: 'Ngôn ngữ nào quyết định màu sắc, bố cục và khoảng cách trên trang web?',
-        options: ['CSS', 'SQL', 'Python', 'JSON'],
-        answer: 0,
-        note: 'HTML tạo cấu trúc, CSS lo phần giao diện, còn JavaScript xử lý tương tác.'
-      }
+    // ---------- QUIZ TOOL (UPLOAD, SHUFFLE, REORDER & GRADE) ----------
+    const DEFAULT_PAIRS = [
+      { id: 'p1', q: 'Trong bóng bàn chuẩn quốc tế, mỗi ván chạm bao nhiêu điểm để thắng?', a: '11 điểm (cách biệt ít nhất 2 điểm)' },
+      { id: 'p2', q: 'Nền tảng Vercel thường được dùng để làm gì?', a: 'Triển khai (deploy) web nhanh từ GitHub' },
+      { id: 'p3', q: 'File HTML mặc định được trình duyệt mở đầu tiên trong thư mục web?', a: 'index.html' },
+      { id: 'p4', q: 'Khi hai bên hoà 10–10 trong bóng bàn, đổi giao bóng sau mỗi mấy điểm?', a: '1 điểm' },
+      { id: 'p5', q: 'Ngôn ngữ nào quyết định màu sắc và bố cục trên trang web?', a: 'CSS' }
     ];
 
-    let quizData = safeGet('gc_quiz_data', DEFAULT_QUIZ);
-    if (!Array.isArray(quizData) || quizData.length === 0) quizData = [...DEFAULT_QUIZ];
-    let qIdx = 0;
-    let qScore = 0;
-    let qSelected = null;
+    function pairsToText(pairs) {
+      return pairs.map(p => `${p.q} | ${p.a}`).join('\n');
+    }
 
-    const quizTabPlay = document.getElementById('quizTabPlay');
-    const quizTabManage = document.getElementById('quizTabManage');
-    const quizPlayPanel = document.getElementById('quizPlayPanel');
-    const quizManagePanel = document.getElementById('quizManagePanel');
-    const quizProgressBar = document.getElementById('quizProgressBar');
-    const quizPlayBody = document.getElementById('quizPlayBody');
+    function parsePairsText(raw) {
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+      let pendingQ = null;
+
+      for (const line of lines) {
+        if (/^(q|hỏi|cau\s*hoi)\s*:/i.test(line)) {
+          pendingQ = line.replace(/^(q|hỏi|cau\s*hoi)\s*:/i, '').trim();
+          continue;
+        }
+        if (/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i.test(line) && pendingQ !== null) {
+          const ans = line.replace(/^(a|đáp|dap|trả\s*lời|tra\s*loi)\s*:/i, '').trim();
+          if (pendingQ && ans) result.push({ id: 'p_' + result.length + '_' + Date.now(), q: pendingQ, a: ans });
+          pendingQ = null;
+          continue;
+        }
+        let parts = null;
+        if (line.includes('|')) parts = line.split('|');
+        else if (line.includes('::')) parts = line.split('::');
+        else if (line.includes('\t')) parts = line.split('\t');
+        else if (line.includes(' - ')) parts = line.split(' - ');
+        if (parts && parts.length >= 2) {
+          const q = parts[0].trim();
+          const a = parts.slice(1).join(' | ').trim();
+          if (q && a) result.push({ id: 'p_' + result.length + '_' + Date.now(), q, a });
+        }
+      }
+      return result;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let quizPairs = safeGet('gc_quiz_pairs', DEFAULT_PAIRS);
+    if (!Array.isArray(quizPairs) || quizPairs.length === 0) quizPairs = [...DEFAULT_PAIRS];
+    let quizSourceName = safeGet('gc_quiz_source', 'Bộ mẫu');
+    let shuffledQs = [];
+    let shuffledAs = [];
+    let quizGraded = false;
+    let selectedAnswerIdx = null;
+    let dragFromIdx = null;
+
+    const quizTabMatch = document.getElementById('quizTabMatch');
+    const quizTabUpload = document.getElementById('quizTabUpload');
+    const quizMatchPanel = document.getElementById('quizMatchPanel');
+    const quizUploadPanel = document.getElementById('quizUploadPanel');
     const quizCountBadge = document.getElementById('quizCountBadge');
-    const quizList = document.getElementById('quizList');
+    const quizSourceLabel = document.getElementById('quizSourceLabel');
+    const quizPasteArea = document.getElementById('quizPasteArea');
+    const quizFileInput = document.getElementById('quizFileInput');
+    const quizFileName = document.getElementById('quizFileName');
+    const quizDropZone = document.getElementById('quizDropZone');
+    const quizUploadError = document.getElementById('quizUploadError');
+    const quizMatchRows = document.getElementById('quizMatchRows');
+    const quizGradeBanner = document.getElementById('quizGradeBanner');
+    const quizClearGradeBtn = document.getElementById('quizClearGradeBtn');
+    const quizGradeBtn = document.getElementById('quizGradeBtn');
 
     function setQuizTab(tab) {
-      const isPlay = tab === 'play';
-      quizPlayPanel.classList.toggle('hidden', !isPlay);
-      quizManagePanel.classList.toggle('hidden', isPlay);
-      quizTabPlay.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
-        (isPlay ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-      quizTabManage.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
-        (!isPlay ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-      if (isPlay) renderQuizPlay();
-      else renderQuizList();
+      const isMatch = tab === 'match';
+      quizMatchPanel.classList.toggle('hidden', !isMatch);
+      quizUploadPanel.classList.toggle('hidden', isMatch);
+      quizTabMatch.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (isMatch ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      quizTabUpload.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+        (!isMatch ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      if (isMatch) renderQuizMatch();
+      else quizPasteArea.value = pairsToText(quizPairs);
     }
-    quizTabPlay.addEventListener('click', () => setQuizTab('play'));
-    quizTabManage.addEventListener('click', () => setQuizTab('manage'));
 
-    function renderQuizPlay() {
-      quizCountBadge.textContent = quizData.length;
-      if (quizData.length === 0) {
-        quizProgressBar.style.width = '0%';
-        quizPlayBody.innerHTML = '<p class="text-center text-slate-500 py-8">Chưa có câu hỏi nào. Hãy chuyển sang tab Quản lý câu hỏi để thêm nhé!</p>';
+    quizTabMatch.addEventListener('click', () => setQuizTab('match'));
+    quizTabUpload.addEventListener('click', () => setQuizTab('upload'));
+
+    function startNewShuffle() {
+      quizGraded = false;
+      selectedAnswerIdx = null;
+      shuffledQs = shuffleArray(quizPairs);
+      shuffledAs = shuffleArray(quizPairs);
+      // Avoid accidental all-matching starting order when >= 2 items
+      if (quizPairs.length >= 2) {
+        let tries = 0;
+        while (tries < 6 && shuffledAs.every((item, idx) => item.id === shuffledQs[idx].id)) {
+          shuffledAs = shuffleArray(quizPairs);
+          tries++;
+        }
+      }
+      renderQuizMatch();
+    }
+
+    function swapAnswers(i, j) {
+      if (i === j || i < 0 || j < 0 || i >= shuffledAs.length || j >= shuffledAs.length) return;
+      [shuffledAs[i], shuffledAs[j]] = [shuffledAs[j], shuffledAs[i]];
+      quizGraded = false;
+      selectedAnswerIdx = null;
+      renderQuizMatch();
+    }
+
+    function renderQuizMatch() {
+      quizCountBadge.textContent = quizPairs.length;
+      quizSourceLabel.textContent = `Nguồn: ${quizSourceName} (${quizPairs.length} câu)`;
+      quizClearGradeBtn.classList.toggle('hidden', !quizGraded);
+
+      if (shuffledQs.length === 0) {
+        quizMatchRows.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Chưa có dữ liệu câu hỏi. Hãy vào tab <strong>Tải file text</strong> để thêm nhé.</div>';
+        quizGradeBanner.classList.add('hidden');
         return;
       }
-      if (qIdx >= quizData.length) {
-        quizProgressBar.style.width = '100%';
-        const pct = Math.round((qScore / quizData.length) * 100);
-        const msg = pct === 100 ? 'Xuất sắc tuyệt đối!' : pct >= 70 ? 'Làm tốt lắm!' : 'Thử lại để đạt điểm cao hơn nhé!';
-        quizPlayBody.innerHTML = `
-          <div class="text-center py-6">
-            <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center text-3xl font-extrabold mb-4">
-              ${pct}%
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900">${msg}</h2>
-            <p class="text-slate-600 mt-2">Bạn trả lời đúng <strong>${qScore}/${quizData.length}</strong> câu.</p>
-            <div class="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" id="quizRestartBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-                Chơi lại
-              </button>
-              <button type="button" id="quizGoManageBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold cursor-pointer">
-                Thêm câu hỏi mới
-              </button>
+
+      let correctCount = 0;
+      const rowsHtml = shuffledQs.map((qItem, idx) => {
+        const aItem = shuffledAs[idx];
+        const isCorrect = quizGraded && aItem.id === qItem.id;
+        if (isCorrect) correctCount++;
+
+        const rowBorder = !quizGraded
+          ? 'border-slate-200 bg-white'
+          : (isCorrect ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40');
+
+        const ansSelected = !quizGraded && selectedAnswerIdx === idx;
+        const ansStyle = ansSelected
+          ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
+          : (!quizGraded ? 'border-slate-200 bg-slate-50 hover:border-indigo-300' : (isCorrect ? 'border-emerald-300 bg-white' : 'border-rose-300 bg-white'));
+
+        const statusBadge = !quizGraded
+          ? ''
+          : (isCorrect
+              ? '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Đúng</span>'
+              : '<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">✕ Sai</span>');
+
+        const correctionHtml = (quizGraded && !isCorrect)
+          ? `<div class="mt-2 text-xs text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2.5 py-1.5">Đáp án đúng: <strong class="text-slate-800">${escapeHtml(qItem.a)}</strong></div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl border-2 ${rowBorder} p-3.5 sm:p-4 shadow-sm transition">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              <!-- Question -->
+              <div class="md:col-span-5 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="text-sm font-semibold text-slate-900 leading-snug">${escapeHtml(qItem.q)}</div>
+              </div>
+
+              <!-- Link Icon -->
+              <div class="hidden md:flex md:col-span-1 items-center justify-center text-slate-300 font-bold text-lg">
+                ⇄
+              </div>
+
+              <!-- Reorderable Answer -->
+              <div class="md:col-span-6">
+                <div draggable="true" data-idx="${idx}" class="quiz-ans-card rounded-xl border-2 ${ansStyle} p-3 flex items-center justify-between gap-2 transition cursor-grab active:cursor-grabbing">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-slate-400 text-sm select-none shrink-0" title="Kéo thả để sắp xếp">⋮⋮</span>
+                    <span class="text-sm text-slate-800 leading-snug break-words">${escapeHtml(aItem.a)}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${statusBadge}
+                    <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Đưa lên" class="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold disabled:opacity-30 cursor-pointer">↑</button>
+                    <button type="button" data-move-down="${idx}" ${idx === shuffledAs.length - 1 ? 'disabled' : ''} title="Đưa xuống" class="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold disabled:opacity-30 cursor-pointer">↓</button>
+                  </div>
+                </div>
+                ${correctionHtml}
+              </div>
             </div>
           </div>
-        `;
-        document.getElementById('quizRestartBtn').addEventListener('click', () => {
-          qIdx = 0; qScore = 0; qSelected = null; renderQuizPlay();
-        });
-        document.getElementById('quizGoManageBtn').addEventListener('click', () => setQuizTab('manage'));
-        return;
-      }
-
-      const item = quizData[qIdx];
-      quizProgressBar.style.width = `${Math.round((qIdx / quizData.length) * 100)}%`;
-      const labels = ['A', 'B', 'C', 'D'];
-      const optionsHtml = item.options.map((opt, i) => {
-        let cls = 'border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
-        if (qSelected !== null) {
-          if (i === item.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
-          else if (i === qSelected) cls = 'border-rose-400 bg-rose-50 text-rose-800';
-          else cls = 'border-slate-200 text-slate-400 opacity-75';
-        }
-        return `
-          <button type="button" data-opt="${i}" ${qSelected !== null ? 'disabled' : ''} class="quiz-opt w-full text-left px-4 py-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls} ${qSelected === null ? 'cursor-pointer' : 'cursor-default'}">
-            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${labels[i]}</span>
-            <span class="text-sm sm:text-[15px] leading-snug">${escapeHtml(opt)}</span>
-          </button>
         `;
       }).join('');
 
-      const feedbackHtml = qSelected !== null ? `
-        <div class="mt-5 p-4 rounded-xl ${qSelected === item.answer ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} text-sm">
-          <div class="font-bold">${qSelected === item.answer ? 'Chính xác!' : 'Chưa đúng rồi!'}</div>
-          ${item.note ? `<p class="mt-1 opacity-90">${escapeHtml(item.note)}</p>` : ''}
-        </div>
-        <div class="mt-5 flex justify-end">
-          <button type="button" id="quizNextBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold transition cursor-pointer">
-            ${qIdx + 1 === quizData.length ? 'Xem kết quả →' : 'Câu tiếp theo →'}
-          </button>
-        </div>
-      ` : '';
+      quizMatchRows.innerHTML = rowsHtml;
 
-      quizPlayBody.innerHTML = `
-        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
-          <span>Câu ${qIdx + 1} / ${quizData.length}</span>
-          <span class="text-indigo-600">Điểm: ${qScore}</span>
-        </div>
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5">${escapeHtml(item.prompt)}</h2>
-        <div class="space-y-2.5">${optionsHtml}</div>
-        ${feedbackHtml}
-      `;
-
-      quizPlayBody.querySelectorAll('.quiz-opt').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pick = Number(btn.dataset.opt);
-          qSelected = pick;
-          if (pick === item.answer) qScore += 1;
-          renderQuizPlay();
-        });
-      });
-      const nextBtn = document.getElementById('quizNextBtn');
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          qIdx += 1; qSelected = null; renderQuizPlay();
-        });
-      }
-    }
-
-    function renderQuizList() {
-      quizCountBadge.textContent = quizData.length;
-      if (quizData.length === 0) {
-        quizList.innerHTML = '<p class="text-sm text-slate-500">Danh sách trống.</p>';
-        return;
-      }
-      const labels = ['A', 'B', 'C', 'D'];
-      quizList.innerHTML = quizData.map((q, idx) => `
-        <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
-          <div class="text-sm">
-            <div class="font-semibold text-slate-900">${idx + 1}. ${escapeHtml(q.prompt)}</div>
-            <div class="text-xs text-slate-500 mt-1">Đáp án đúng: <strong class="text-emerald-700">${labels[q.answer]}. ${escapeHtml(q.options[q.answer])}</strong></div>
+      if (quizGraded) {
+        const pct = Math.round((correctCount / shuffledQs.length) * 100);
+        const perfect = correctCount === shuffledQs.length;
+        quizGradeBanner.className = `rounded-2xl p-4 sm:p-5 border text-sm flex flex-wrap items-center justify-between gap-3 ${perfect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+        quizGradeBanner.innerHTML = `
+          <div>
+            <div class="font-extrabold text-base">${perfect ? '🏆 Tuyệt vời! Bạn sắp xếp đúng toàn bộ.' : `📊 Kết quả: Đúng ${correctCount}/${shuffledQs.length} câu (${pct}%)`}</div>
+            <div class="text-xs opacity-80 mt-0.5">${perfect ? 'Nhấn "Trộn lại" nếu muốn thử sức thêm một vòng mới.' : 'Các câu sai đã hiển thị đáp án đúng ngay bên dưới — bấm "Sửa tiếp" hoặc kéo đổi chỗ để chấm lại.'}</div>
           </div>
-          <button type="button" data-del-id="${q.id}" class="quiz-del shrink-0 text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg cursor-pointer">
-            Xoá
+          <button type="button" id="quizBannerReshuffleBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
+            🔀 Trộn &amp; làm lại
           </button>
-        </div>
-      `).join('');
+        `;
+        quizGradeBanner.classList.remove('hidden');
+        document.getElementById('quizBannerReshuffleBtn').addEventListener('click', startNewShuffle);
+      } else {
+        quizGradeBanner.classList.add('hidden');
+      }
 
-      quizList.querySelectorAll('.quiz-del').forEach(btn => {
-        btn.addEventListener('click', () => {
-          quizData = quizData.filter(q => q.id !== btn.dataset.delId);
-          safeSet('gc_quiz_data', quizData);
-          if (qIdx >= quizData.length) qIdx = 0;
-          qSelected = null;
-          renderQuizList();
-          showToast('Đã xoá câu hỏi');
+      // Attach reorder controls
+      quizMatchRows.querySelectorAll('[data-move-up]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.moveUp);
+          swapAnswers(idx, idx - 1);
+        });
+      });
+      quizMatchRows.querySelectorAll('[data-move-down]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.moveDown);
+          swapAnswers(idx, idx + 1);
+        });
+      });
+
+      // Click-to-swap & Drag-and-Drop
+      quizMatchRows.querySelectorAll('.quiz-ans-card').forEach(card => {
+        const idx = Number(card.dataset.idx);
+        card.addEventListener('click', () => {
+          if (selectedAnswerIdx === null) {
+            selectedAnswerIdx = idx;
+            renderQuizMatch();
+          } else if (selectedAnswerIdx === idx) {
+            selectedAnswerIdx = null;
+            renderQuizMatch();
+          } else {
+            swapAnswers(selectedAnswerIdx, idx);
+            showToast('Đã đổi chỗ 2 đáp án');
+          }
+        });
+        card.addEventListener('dragstart', e => {
+          dragFromIdx = idx;
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('opacity-50');
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('opacity-50');
+          dragFromIdx = null;
+        });
+        card.addEventListener('dragover', e => {
+          e.preventDefault();
+          card.classList.add('border-indigo-400');
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('border-indigo-400');
+        });
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('border-indigo-400');
+          if (dragFromIdx !== null && dragFromIdx !== idx) {
+            swapAnswers(dragFromIdx, idx);
+          }
         });
       });
     }
 
-    document.getElementById('quizAddForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const prompt = document.getElementById('qPrompt').value.trim();
-      const options = [
-        document.getElementById('qOpt0').value.trim(),
-        document.getElementById('qOpt1').value.trim(),
-        document.getElementById('qOpt2').value.trim(),
-        document.getElementById('qOpt3').value.trim()
-      ];
-      const answer = Number(document.getElementById('qAnswer').value);
-      const note = document.getElementById('qNote').value.trim();
-      if (!prompt || options.some(o => !o)) return;
-      quizData.push({ id: 'q_' + Date.now(), prompt, options, answer, note });
-      safeSet('gc_quiz_data', quizData);
-      e.target.reset();
-      renderQuizList();
-      showToast('Đã lưu câu hỏi mới');
+    quizQuickShuffleBtn.addEventListener('click', () => {
+      startNewShuffle();
+      showToast('Đã trộn ngẫu nhiên câu hỏi và đáp án');
     });
 
-    document.getElementById('quizResetDefaultsBtn').addEventListener('click', () => {
-      quizData = [...DEFAULT_QUIZ];
-      safeSet('gc_quiz_data', quizData);
-      qIdx = 0; qScore = 0; qSelected = null;
-      renderQuizList();
-      showToast('Đã khôi phục 5 câu hỏi mẫu');
+    quizGradeBtn.addEventListener('click', () => {
+      if (shuffledQs.length === 0) return;
+      quizGraded = true;
+      selectedAnswerIdx = null;
+      renderQuizMatch();
+    });
+
+    quizClearGradeBtn.addEventListener('click', () => {
+      quizGraded = false;
+      renderQuizMatch();
+    });
+
+    function loadQuizText(text, sourceLabel) {
+      const parsed = parsePairsText(text);
+      if (parsed.length < 2) {
+        quizUploadError.textContent = 'Cần ít nhất 2 cặp câu hỏi – đáp án hợp lệ (ví dụ: Câu hỏi | Đáp án).';
+        quizUploadError.classList.remove('hidden');
+        return false;
+      }
+      quizUploadError.classList.add('hidden');
+      quizPairs = parsed;
+      quizSourceName = sourceLabel;
+      safeSet('gc_quiz_pairs', quizPairs);
+      safeSet('gc_quiz_source', quizSourceName);
+      setQuizTab('match');
+      startNewShuffle();
+      showToast(`Đã tải ${parsed.length} câu và trộn ngẫu nhiên!`);
+      return true;
+    }
+
+    function handleQuizFile(file) {
+      if (!file) return;
+      quizFileName.textContent = `Đã chọn: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '');
+        quizPasteArea.value = text;
+        loadQuizText(text, file.name);
+      };
+      reader.onerror = () => {
+        quizUploadError.textContent = 'Không đọc được file. Hãy thử chọn lại file .txt mã hoá UTF-8.';
+        quizUploadError.classList.remove('hidden');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    quizFileInput.addEventListener('change', e => handleQuizFile(e.target.files[0]));
+    quizDropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      quizDropZone.classList.add('border-indigo-500', 'bg-indigo-50');
+    });
+    quizDropZone.addEventListener('dragleave', () => {
+      quizDropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+    });
+    quizDropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      quizDropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleQuizFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    document.getElementById('quizApplyTextBtn').addEventListener('click', () => {
+      loadQuizText(quizPasteArea.value, 'Văn bản dán');
+    });
+
+    document.getElementById('quizLoadSampleBtn').addEventListener('click', () => {
+      quizPasteArea.value = pairsToText(DEFAULT_PAIRS);
+      quizFileName.textContent = 'Đang dùng bộ câu hỏi mẫu.';
+      loadQuizText(pairsToText(DEFAULT_PAIRS), 'Bộ mẫu');
+    });
+
+    document.getElementById('quizDownloadSampleBtn').addEventListener('click', () => {
+      const blob = new Blob([pairsToText(DEFAULT_PAIRS) + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample-quiz.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast('Đã tải file mẫu sample-quiz.txt');
     });
 
     function escapeHtml(str) {
@@ -1007,7 +1168,7 @@
 
     // ---------- Init ----------
     switchView('home');
-    renderQuizPlay();
+    startNewShuffle();
     renderScoreboard();
     renderPpHistory();
     window.onload = resizePongCanvas;
